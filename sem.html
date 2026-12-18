@@ -1,0 +1,1705 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WS2 SEM 판독 결과</title>
+<style>
+:root { --bg:#f5f6f8; --card:#fff; --ink:#1c2330; --sub:#5b6577; --line:#dfe3ea; --accent:#1f5fbf; --accent-ink:#fff; --ok:#1e7d46; --warn:#a15c00; --bad:#b3261e; --soft:#eef2f8; --stage:#0e1013; }
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+button, input, select, textarea { font:inherit; color:inherit; }
+button { cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 12px; }
+button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+button.on { background:#1c2330; color:#fff; border-color:#1c2330; }
+button.warnb { border-color:#efc1bd; color:var(--bad); }
+button:disabled { opacity:.45; cursor:default; }
+input[type=text], input[type=password], input[type=number], input[type=search], select, textarea { border:1px solid var(--line); border-radius:8px; padding:6px 9px; background:#fff; min-width:0; }
+header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:8px 18px; flex-wrap:wrap; }
+header h1 { font-size:17px; margin:0; font-weight:700; }
+header .sp { flex:1; }
+header .who { color:var(--sub); font-size:13px; }
+main { max-width:1500px; margin:0 auto; padding:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.muted { color:var(--sub); } .small { font-size:13px; } .tiny { font-size:12px; }
+.tablewrap { overflow:auto; }
+table { border-collapse:collapse; width:100%; }
+th, td { text-align:left; padding:6px 9px; border-bottom:1px solid var(--line); white-space:nowrap; }
+th { font-size:12.5px; color:var(--sub); font-weight:600; background:#fafbfc; position:sticky; top:0; z-index:1; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+tr.pick { cursor:pointer; } tr.pick:hover td { background:var(--soft); } tr.sel td { background:#e3ecfb !important; }
+.tag { display:inline-block; border-radius:999px; padding:0 8px; font-size:12px; border:1px solid var(--line); background:#fff; white-space:nowrap; }
+.tag.ok { color:var(--ok); border-color:#b9dcc7; background:#eff8f2; } .tag.warn { color:var(--warn); border-color:#ecd3a8; background:#fdf6e9; }
+.tag.bad { color:var(--bad); border-color:#efc1bd; background:#fdf0ef; } .tag.wait { color:var(--sub); background:#f3f4f7; } .tag.blue { color:#0b5cad; border-color:#b8d3f0; background:#eef5fd; }
+#login { max-width:440px; margin:8vh auto; } #login label { display:block; margin:12px 0 4px; font-size:13px; color:var(--sub); } #login input { width:100%; }
+.err { color:var(--bad); min-height:1.4em; }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-size:13.5px; } .kv dt { color:var(--sub); } .kv dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+h2 { font-size:16px; margin:0 0 8px; } h3 { font-size:13.5px; margin:12px 0 6px; color:var(--sub); font-weight:600; }
+.stat { display:flex; gap:8px; flex-wrap:wrap; } .stat > div { background:var(--soft); border-radius:10px; padding:6px 10px; min-width:84px; }
+.stat b { display:block; font-size:18px; font-variant-numeric:tabular-nums; } .stat span { font-size:12px; color:var(--sub); }
+img.fit { max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); display:block; }
+dialog { border:1px solid var(--line); border-radius:14px; padding:18px; width:min(560px, 94vw); } dialog::backdrop { background:rgba(20,25,35,.45); }
+dialog label { display:block; margin:8px 0 3px; font-size:13px; color:var(--sub); } dialog input[type=text], dialog input[type=number], dialog select, dialog textarea { width:100%; }
+dialog.wide { width:min(1280px, 97vw); max-height:94vh; }
+#rv { position:fixed; inset:0; z-index:20; background:#fff; display:flex; flex-direction:column; } #rv[hidden] { display:none; }
+#rv .bar { display:flex; gap:10px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); flex-wrap:wrap; background:#fff; }
+#rv iframe { flex:1; border:0; width:100%; }
+#toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:#1c2330; color:#fff; padding:9px 16px; border-radius:10px; z-index:60; max-width:90vw; } #toast[hidden] { display:none; }
+.note { background:#fdf6e9; border:1px solid #ecd3a8; border-radius:10px; padding:8px 12px; }
+.info { background:#eef5fd; border:1px solid #b8d3f0; border-radius:10px; padding:8px 12px; }
+.scrollbox { max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+a { color:var(--accent); }
+/* ---- whole-photo review */
+.res3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; } @media (max-width:980px){ .res3 { grid-template-columns:1fr; } }
+.res { border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fff; } .res.cur { border-color:#9fbbe8; background:#f6f9ff; }
+.res h4 { margin:0 0 4px; font-size:13px; } .res .big { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; } .res .l { font-size:12px; color:var(--sub); }
+.wgrid { display:grid; grid-template-columns:minmax(0, 1fr) 340px; gap:12px; align-items:start; } @media (max-width:1100px){ .wgrid { grid-template-columns:1fr; } }
+#pv { position:relative; height:min(72vh, 820px); background:var(--stage); border-radius:10px; overflow:hidden; touch-action:none; user-select:none; }
+#pv canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#pvHud { position:absolute; left:8px; top:8px; background:#000b; color:#e8eaec; font-size:12.5px; border-radius:8px; padding:5px 9px; pointer-events:none; max-width:70%; }
+#pv.split-h canvas#pvCv { width:50%; } #pv.split-v canvas#pvCv { height:50%; }
+#pv canvas#pvCv2 { display:none; pointer-events:none; } #pv.split-h canvas#pvCv2 { display:block; left:50%; width:50%; border-left:2px solid #f2d03f55; } #pv.split-v canvas#pvCv2 { display:block; top:50%; height:50%; border-top:2px solid #f2d03f55; }
+#pv canvas#pvLoupe { position:absolute; inset:auto; right:10px; top:44px; width:150px; height:150px; border-radius:12px; border:2px solid #ffffff66; background:#000; pointer-events:none; display:none; }
+#pvMode { position:absolute; right:8px; top:8px; background:#000b; color:#e8eaec; font-size:13px; border-radius:8px; padding:5px 9px; pointer-events:none; }
+#pvRawTag { position:absolute; left:calc(50% + 8px); bottom:8px; background:#000b; color:#e8eaec; font-size:12px; border-radius:8px; padding:4px 8px; pointer-events:none; } #pv.split-v #pvRawTag { left:8px; }
+.trow { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:6px; } .trow .sep { width:1px; height:26px; background:var(--line); margin:0 2px; }
+.trow .tool { min-height:38px; padding:0 12px; border-radius:10px; font-size:14px; }
+.trow .tool[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+.trow .tool.warn { border-color:#e06060; color:#b42318; } .trow .tool.go { background:#1a8a5a; border-color:#1a8a5a; color:#fff; font-weight:700; }
+.trow .chip { min-height:34px; padding:0 12px; border-radius:999px; border:2px solid var(--line); font-size:13.5px; }
+.trow .chip[aria-pressed="true"] { border-color:#1c2330; background:#1c2330; color:#fff; font-weight:700; }
+.trow .chip.flag { border-radius:8px; border-style:dashed; } .trow .chip.flag[aria-pressed="true"] { border-style:solid; border-color:#b88a00; background:#fff4cc; color:#5c4500; }
+.rng { display:flex; gap:6px; align-items:center; font-size:13px; } .rng input { flex:1; min-width:90px; }
+.kbd { border-bottom:1px dotted currentColor; cursor:help; }
+#pvTool { position:absolute; left:50%; bottom:8px; transform:translateX(-50%); background:#1f5fbfee; color:#fff; font-size:13px; border-radius:8px; padding:6px 10px; max-width:92%; } #pvTool[hidden] { display:none; }
+#pvTool button { background:#fff; color:#1c2330; border:0; padding:2px 9px; margin-left:6px; }
+.tb { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0; } .tb .sep { width:1px; height:22px; background:var(--line); }
+.tb label { font-size:13px; display:flex; gap:4px; align-items:center; }
+#side .card + .card { margin-top:10px; }
+#zoomCv { width:100%; height:240px; background:var(--stage); border-radius:8px; display:block; }
+.chips { display:flex; flex-wrap:wrap; gap:5px; } .chips button { padding:3px 9px; font-size:13px; border-radius:999px; }
+.edits { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; } .edits button { padding:4px 9px; font-size:13px; }
+.hist { font-size:12.5px; } .hist td { white-space:normal; vertical-align:top; padding:4px 6px; }
+.legend i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin:0 3px 0 8px; border-radius:2px; }
+.banner { margin:8px 0; }
+.tabs { display:flex; gap:2px; border-bottom:1px solid var(--line); margin:0 0 12px; }
+.tabs button { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; padding:8px 16px; font-weight:600; color:var(--sub); }
+.tabs button.on { color:var(--ink); border-bottom-color:var(--accent); }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; } .seg button { border:0; border-radius:0; padding:4px 10px; } .seg button.on { background:#1c2330; color:#fff; }
+.kgrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px; } .kgrid > div { background:var(--soft); border-radius:10px; padding:8px 10px; }
+.kgrid b { display:block; font-size:22px; font-variant-numeric:tabular-nums; } .kgrid span { font-size:12px; color:var(--sub); }
+.grid2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin:12px 0; } @media (max-width:900px){ .grid2 { grid-template-columns:1fr; } }
+#tabBody > .card + .card { margin-top:12px; }
+details summary { cursor:pointer; }
+#cellBar { display:inline-flex; gap:6px; align-items:center; }
+.cmap { display:inline-grid; gap:2px; vertical-align:middle; } .cmap .cm { width:14px; height:11px; padding:0; border-radius:2px; border:1px solid #c7ccd6; background:#eef0f4; }
+.cmap .cm.done { background:#22c55e; border-color:#16a34a; } .cmap .cm.cur { outline:2px solid var(--accent); outline-offset:0; }
+button.okb { background:#1e7d46; color:#fff; border-color:#1e7d46; }
+.optmenu { position:relative; } .optmenu > summary { list-style:none; border:1px solid var(--line); border-radius:8px; padding:5px 10px; background:#fff; font-size:14px; }
+.optmenu > summary::-webkit-details-marker { display:none; }
+.optbox { position:absolute; right:0; top:calc(100% + 4px); z-index:6; background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:grid; gap:6px; min-width:180px; box-shadow:0 6px 20px #0002; }
+.srcchip, .srcline { font-weight:600; font-size:13.5px; } .srcchip { background:var(--soft); border-radius:8px; padding:4px 10px; }
+.kgrid b i { display:block; font-style:normal; font-size:12px; color:var(--sub); font-weight:400; }
+details.fold { margin-top:12px; } details.fold > summary { padding:2px 0; } details.fold[open] > summary { margin-bottom:8px; }
+/* ---- folder registration */
+#drop { border:2px dashed #9fbbe8; border-radius:12px; padding:18px; text-align:center; background:#f6f9ff; }
+#drop.over { background:#e3ecfb; }
+#regTbl td { font-size:12.5px; } #regTbl tr.off td { color:#8a93a3; } #regTbl tr.fail td { background:#fdf0ef; }
+/* ---- 0.5.1: looks only (spacing, grouping, states). No behaviour here. */
+:root { --hover:#f3f5f9; --shadow:0 1px 2px rgba(28,35,48,.06); }
+[hidden] { display:none !important; }
+button { transition:background .12s, border-color .12s, filter .12s; line-height:1.3; }
+button:hover:not(:disabled) { filter:brightness(.96); }
+button.primary:disabled { background:#eef0f4; border-color:var(--line); color:#8a93a3; opacity:1; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset:0; }
+header { padding:9px 20px; gap:10px; }
+header h1 { font-size:16px; letter-spacing:-.01em; }
+#ver { font-size:12px; background:var(--soft); border-radius:999px; padding:1px 9px; } #ver:empty { display:none; }
+.card { box-shadow:var(--shadow); padding:16px; }
+#login { padding:22px; } #btnLogin { width:100%; min-height:38px; }
+.tag { padding:1px 9px; line-height:1.5; } .tag.tiny { padding:0 7px; font-size:11.5px; }
+#tbl th { padding:8px 12px; } #tbl td { padding:10px 12px; } #tbl tbody tr:last-child td { border-bottom:0; }
+#dHead h2 { font-size:18px; letter-spacing:-.01em; }
+.tb { gap:8px; margin:0 0 8px; }
+.tb > button, #cellBar > button, .tb .optmenu > summary { height:34px; display:inline-flex; align-items:center; padding:0 12px; white-space:nowrap; }
+.tb input[type=search] { height:34px; }
+.tb .sep { height:24px; }
+#cellBar { gap:8px; } .cmap .cm { width:14px; height:11px; }
+#pv { border-radius:12px; }
+@media (min-width:1101px){ #srcChip { display:none; } }
+.toolpanel { margin-top:8px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 12px; box-shadow:var(--shadow); }
+.tline { display:flex; gap:10px; align-items:flex-start; } .tline + .tline { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
+.tlabel { flex:0 0 28px; font-size:12px; font-weight:600; color:var(--sub); line-height:34px; } .tline + .tline .tlabel { line-height:40px; }
+.tline .trow { margin-top:0; flex:1; min-width:0; }
+.tline { flex-wrap:wrap; } .tline > .tview .tool { min-height:34px; }
+.tgroup, .tctx, .tview { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.tgroup { background:var(--soft); border-radius:12px; padding:3px; gap:2px; }
+.tgroup .tool { border-color:transparent; background:transparent; min-height:34px; }
+.tgroup .tool[aria-pressed="true"] { box-shadow:0 1px 2px rgba(28,35,48,.25); }
+.tview { margin-left:auto; } @media (max-width:1100px){ .tlabel { display:none; } }
+.trow .tool.sq { width:38px; padding:0; }
+.trow .tool:not(.go):not(.warn)[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+.trow .chip { border-width:1.5px; }
+.hintline { display:flex; gap:6px 16px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; margin-top:6px; } #hint:empty { display:none; }
+.legend { white-space:nowrap; } .legend i:first-child { margin-left:0; }
+.kgrid > div { padding:10px 12px; } #selCard .kv { gap:5px 12px; }
+details.fold { padding:0; }
+details.fold > summary { list-style:none; display:flex; gap:8px; align-items:baseline; padding:12px 16px; border-radius:12px; }
+details.fold > summary::-webkit-details-marker { display:none; }
+details.fold > summary::before { content:'›'; flex:0 0 10px; font-weight:700; color:var(--sub); transition:transform .12s; text-align:center; }
+details.fold[open] > summary::before { transform:rotate(90deg); }
+details.fold > summary:hover { background:var(--hover); }
+details.fold[open] > summary { margin-bottom:0; border-bottom:1px solid var(--line); border-radius:12px 12px 0 0; }
+details.fold > div { padding:14px 16px; }
+details.fold #logCard { border:0; box-shadow:none; padding:0; margin-top:12px; }
+/* ---- 0.6.0: list grouped by run, back button */
+#tbl tr.grp td { background:var(--soft); padding:9px 12px; cursor:pointer; border-bottom:1px solid var(--line); border-top:1px solid var(--line); }
+#tbl tr.grp:hover td { background:#e6ecf6; }
+#tbl tr.grp:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.grow { display:flex; gap:6px 12px; align-items:center; flex-wrap:wrap; } .grun { font-size:15px; }
+.gcar { flex:0 0 10px; font-weight:700; color:var(--sub); transition:transform .12s; text-align:center; } tr.grp.open .gcar { transform:rotate(90deg); }
+.gstat { display:inline-flex; gap:4px; flex-wrap:wrap; }
+#tbl tr.pick td:first-child { padding-left:34px; }
+#tbl tbody tr.grp:first-child td { border-top:0; }
+button.lnk { border:0; background:none; color:var(--accent); padding:2px 6px; font-size:13px; }
+button.backb { width:36px; height:34px; padding:0; font-size:18px; line-height:1; flex:0 0 auto; }
+/* ---- 0.6.1: same family as the lab's data system (navy bar, one row per run, series chips) */
+:root { --navy:#14245a; --accent:#1b2d6b; }
+header { background:var(--navy); border-bottom:0; color:#fff; }
+header .who { color:#c9d2ea; } #ver { background:rgba(255,255,255,.14); color:#dfe5f5; }
+header button { background:transparent; color:#fff; border-color:rgba(255,255,255,.4); }
+header button.primary { background:#fff; color:var(--navy); border-color:#fff; }
+button.on, .seg button.on { background:var(--navy); border-color:var(--navy); }
+.lhead { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; margin:2px 2px 10px; } .lhead h2 { font-size:20px; margin:0; color:var(--navy); }
+.pchips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; } .pchips:empty { display:none; }
+.pchip { border-radius:10px; padding:6px 14px; font-weight:600; } .pchip span { font-weight:400; color:var(--sub); }
+.pchip.on { background:var(--navy); border-color:var(--navy); color:#fff; } .pchip.on span { color:#c9d2ea; }
+#tbl tr.grp td { background:#fff; padding:12px; border-top:0; border-bottom:1px solid var(--line); vertical-align:middle; }
+#tbl tr.grp.open td { background:#f3f6fc; }
+#tbl tr.grp:hover td { background:#eef2fa; }
+.grun { color:var(--navy); font-size:15px; }
+.grow { flex-wrap:nowrap; white-space:nowrap; }
+#tbl tr.pick td { background:#fbfcfe; } #tbl tr.pick:hover td { background:var(--soft); }
+button.backb { width:auto; height:34px; padding:0 12px; font-size:14px; font-weight:600; white-space:nowrap; }
+#dHead h2 { font-size:20px; color:var(--navy); }
+/* ---- 0.7.0: direction groups on the photo, results download */
+.dlegend { display:flex; gap:6px 16px; flex-wrap:wrap; align-items:center; font-size:13px; margin:4px 0 8px; } .dlegend span { display:inline-flex; align-items:center; gap:6px; }
+.lsw { display:inline-block; width:14px; height:14px; border-radius:3px; flex:0 0 14px; }
+.dirgrid { align-items:start; margin-top:4px; } .dirgrid figure { margin:0; min-width:0; } .dirgrid figcaption { font-size:13px; font-weight:600; color:var(--sub); margin:0 0 6px; }
+.dpwrap { width:100%; border-radius:8px; overflow:hidden; background:#111; } #dirPhoto { display:block; }
+.xopt { display:flex; flex-direction:column; gap:8px; margin:10px 0; } .xopt label { display:flex; gap:8px; align-items:flex-start; } .xopt label input { margin-top:3px; }
+#xProg { min-height:1.4em; margin:8px 0; }
+.xsec { display:flex; gap:12px; align-items:flex-start; margin-top:12px; } .xl { flex:0 0 64px; font-size:13px; font-weight:600; color:var(--sub); line-height:32px; }
+.xchips { display:flex; gap:6px; flex-wrap:wrap; } .xchips .pchip { padding:5px 12px; }
+.xtree { max-height:min(340px, 42vh); overflow:auto; border:1px solid var(--line); border-radius:10px; }
+.xrun { border-bottom:1px solid var(--line); } .xrun:last-child { border-bottom:0; }
+.xrh { display:flex; align-items:center; gap:8px; padding:7px 10px; background:var(--soft); } .xrh label { display:flex; gap:8px; align-items:center; flex:1; min-width:0; cursor:pointer; }
+.xph label { display:flex; gap:8px; align-items:center; padding:5px 10px 5px 36px; cursor:pointer; } .xph label:hover, .xrh:hover { background:#eef2fa; }
+.xtree input[type=checkbox] { width:16px; height:16px; flex:0 0 16px; } .xfile { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.xexp { white-space:nowrap; }
+#dlgExport { width:min(780px, 96vw); }
+</style>
+</head>
+<body>
+<header>
+  <h1>WS2 SEM 판독 결과</h1>
+  <span class="muted small" id="ver"></span>
+  <span class="sp"></span>
+  <span class="who" id="whoami"></span>
+  <button id="btnList" hidden>목록</button>
+  <button id="btnUpload" class="primary" hidden>폴더·사진 등록</button>
+  <button id="btnLogout" hidden>나가기</button>
+</header>
+
+<main>
+  <section id="login" class="card" hidden>
+    <h2>들어가기</h2>
+    <p class="muted small">연구실에서 받은 암호와 본인 이름(또는 이니셜)을 넣으세요. 이름은 사진 등록·검토 기록에 남습니다.</p>
+    <div id="apiRow"><label for="inApi">저장소 연결 주소</label><input id="inApi" type="text" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+    <label for="inPw">암호</label><input id="inPw" type="password" autocomplete="current-password">
+    <label for="inWho">이름</label><input id="inWho" type="text" autocomplete="name" maxlength="40">
+    <label style="display:flex; gap:8px; align-items:center; color:var(--ink)"><input id="inRemember" type="checkbox" style="width:auto"> 이 PC에서는 암호를 기억하기 (같이 쓰는 PC에서는 끄세요)</label>
+    <p class="err" id="loginErr"></p>
+    <button class="primary" id="btnLogin">들어가기</button>
+  </section>
+
+  <section id="list" hidden>
+    <div class="lhead"><h2>SEM 판독 결과</h2><span class="muted small" id="listInfo"></span></div>
+    <div class="card">
+      <div class="pchips" id="preChips" role="group" aria-label="전구체"></div>
+      <div class="row">
+        <input id="q" type="search" placeholder="런 번호 검색 (예: R237) · 위치, 파일 이름, 등록한 사람" style="flex:1 1 260px">
+        <select id="fStatus" aria-label="상태"><option value="">상태 전체</option><option value="registered">분석 대기</option><option value="needs_side">결정 쪽 선택 필요</option><option value="analyzed">분석 완료 · 검토 전</option><option value="reviewed">검토됨</option><option value="failed">분석 실패</option></select>
+        <select id="fPre" aria-label="전구체" hidden><option value="">전구체 전체</option><option value="H2S">H₂S</option><option value="DMS">DMS</option><option value="unknown">미확인</option></select>
+        <select id="fTxt" aria-label="장비 TXT"><option value="">TXT 전체</option><option value="yes">TXT 있음</option><option value="no">TXT 없음</option></select>
+        <button id="btnRefresh">새로 고침</button>
+        <details class="optmenu"><summary>열 선택</summary><div class="optbox" id="colPick"></div></details>
+      </div>
+      <div class="row" style="margin:8px 0 6px"><button id="btnExport">결과 내려받기 (Excel)</button><span style="flex:1"></span><button id="btnBin" class="lnk" title="지운 사진을 보고 되살립니다">지운 사진</button><button id="runsOpen" class="lnk" hidden>모두 펼치기</button><button id="runsClose" class="lnk" hidden>모두 접기</button></div>
+      <div class="tablewrap" style="max-height:72vh"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="detail" hidden></section>
+</main>
+
+<dialog id="dlgUpload" class="wide">
+  <div class="row"><h2 style="margin:0">SEM 폴더·사진 등록</h2><span class="sp" style="flex:1"></span><button id="upCancel">닫기</button></div>
+  <p class="muted small" style="margin:6px 0">촬영 폴더를 통째로 고르거나 끌어다 놓으세요. 하위 폴더까지 읽습니다. 원본 사진은 그대로 올라가고(정보 띠 포함), 같은 이름의 장비 TXT가 있으면 함께 올라가 화소 크기(nm/px)에 쓰입니다. 등록하면 분석 대기 상태가 되고, 계산 담당이 Colab을 한 번 실행하면 결과가 붙습니다.</p>
+  <div id="drop">
+    <div class="row" style="justify-content:center">
+      <label class="primary" for="upDir" style="margin:0; display:inline-block; background:var(--accent); color:#fff; border-radius:8px; padding:7px 14px; cursor:pointer">폴더 선택</label>
+      <input id="upDir" type="file" webkitdirectory directory multiple hidden>
+      <label for="upFile" style="margin:0; display:inline-block; border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 14px; cursor:pointer; color:var(--ink)">파일 선택</label>
+      <input id="upFile" type="file" multiple hidden accept=".jpg,.jpeg,.png,.tif,.tiff,.bmp,.txt,image/*,text/plain">
+    </div>
+    <p class="small muted" style="margin:8px 0 0">또는 폴더를 여기에 끌어다 놓으세요 (Chrome·Edge).</p>
+  </div>
+  <div id="regBox" hidden>
+    <div class="row" style="margin:10px 0 6px">
+      <span id="regSum" class="small"></span><span class="sp" style="flex:1"></span>
+      <label class="small" style="display:flex; gap:6px; align-items:center; margin:0">전구체를 폴더 이름에서 못 읽은 사진
+        <select id="regPre"><option value="unknown">미확인</option><option value="H2S">H₂S</option><option value="DMS">DMS</option></select></label>
+      <label class="small" style="display:flex; gap:6px; align-items:center; margin:0">메모 <input id="regNote" type="text" maxlength="200" style="width:200px"></label>
+    </div>
+    <p class="small muted" id="regMagNote" style="margin:0 0 6px"></p>
+    <div class="tablewrap" style="max-height:52vh; border:1px solid var(--line); border-radius:8px"><table id="regTbl"><thead><tr>
+      <th>등록</th><th>상대 경로</th><th>런</th><th>위치</th><th class="num">배율 (파일 이름)</th><th>전구체</th><th>장비 TXT</th><th class="num">nm/px (TXT)</th><th>처리</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="err" id="upErr"></p><p class="small" id="upProg"></p>
+    <div class="row" style="justify-content:flex-end"><button id="upRetry" hidden>실패한 것만 다시 올리기</button><button class="primary" id="upGo">선택한 사진 등록</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgExport" class="wide">
+  <h3 style="margin:0 0 4px">결과 내려받기 (Excel)</h3>
+  <p class="small muted" style="margin:0">전구체 → 상태 → 런·사진 순으로 고르면, 고른 사진만 담은 .xlsx 파일 하나로 받습니다 (사진별 · 런별 · 결정별 · 설명).</p>
+  <div class="xsec"><span class="xl">전구체</span><div class="xchips" id="xPre"></div></div>
+  <div class="xsec"><span class="xl">상태</span><div class="xchips" id="xSt"></div></div>
+  <div class="xsec"><span class="xl">런 · 사진</span><div style="flex:1; min-width:0"><div class="row" style="margin-bottom:6px"><input id="xQ" type="search" placeholder="런 번호·파일 이름 찾기 (예: R237)" style="flex:1 1 200px"><button class="lnk" id="xAll">보이는 것 모두 고르기</button><button class="lnk" id="xNone">모두 빼기</button></div><div id="xTree" class="xtree"></div></div></div>
+  <p class="small" id="xSum" style="margin:8px 0 4px"></p>
+  <label class="small" style="display:flex; gap:8px; align-items:flex-start"><input type="checkbox" id="xCrys" checked style="margin-top:3px"><span>결정별 표도 넣기 <span class="muted">— 사진마다 저장소에서 판독 파일을 불러옵니다 (장당 몇 초). 끄면 목록에 있는 값만으로 바로 만듭니다.</span></span></label>
+  <p class="small" id="xProg"></p>
+  <div class="row"><button class="primary" id="xGo">내려받기</button><button id="xClose">닫기</button></div>
+</dialog>
+<dialog id="dlgMeta">
+  <h2>사진 정보 고치기</h2>
+  <p class="muted small">고친 내용은 기록에 남습니다. 배율은 파일 이름에서 읽은 값이며, 화소 크기(nm/px)는 장비 TXT가 있으면 TXT를 씁니다.</p>
+  <label for="mRun">런</label><input id="mRun" type="text" maxlength="20">
+  <label for="mPos">위치</label><input id="mPos" type="text" maxlength="40">
+  <label for="mMag">배율 (비우면 미입력)</label><input id="mMag" type="number" min="1" step="1">
+  <label for="mPre">전구체</label><select id="mPre"><option value="unknown">미확인</option><option value="H2S">H₂S</option><option value="DMS">DMS</option></select>
+  <label for="mNote">메모</label><input id="mNote" type="text" maxlength="200">
+  <p class="err" id="mErr"></p>
+  <div class="row" style="justify-content:flex-end"><button id="mCancel">닫기</button><button class="primary" id="mSave">저장</button></div>
+</dialog>
+
+<dialog id="dlgDel">
+  <h2>이 사진 지우기</h2>
+  <p id="dInfo"></p>
+  <p class="small">사진 목록과 Colab 분석·학습 자료 내보내기에서 빠집니다. 원본·자동 판독·검토본은 지워지지 않고 저장소의 <b>deleted</b> 폴더로 옮겨지며, 목록의 "지운 사진"에서 되살릴 수 있습니다.</p>
+  <p class="small" id="dDirty" hidden style="color:var(--bad)">저장하지 않은 수정이 있습니다. 지우면 이 수정은 저장되지 않습니다 (이 PC의 임시 작업에는 남습니다).</p>
+  <label for="dReason">지우는 이유 (기록에 남음)</label><input id="dReason" type="text" maxlength="200" placeholder="예: 같은 사진을 두 번 올림 · 다른 시료 사진">
+  <label style="display:flex; gap:8px; align-items:center; margin-top:10px"><input id="dOk" type="checkbox" style="width:auto; margin:0"> 이 사진을 지웁니다</label>
+  <p class="err" id="dErr"></p>
+  <div class="row" style="justify-content:flex-end"><button id="dCancel">닫기</button><button class="warnb" id="dGo" disabled>지우기</button></div>
+</dialog>
+<dialog id="dlgBin" class="wide">
+  <div class="row"><h2 style="margin:0">지운 사진</h2><span style="flex:1"></span><button id="bClose">닫기</button></div>
+  <p class="muted small">지운 사진은 저장소의 deleted 폴더에 그대로 있습니다. "되살리기"를 누르면 목록과 Colab 분석 대상으로 돌아옵니다. 완전히 없애려면 Drive에서 그 폴더를 직접 지웁니다.</p>
+  <div id="bBody"></div>
+  <p class="err" id="bErr"></p>
+</dialog>
+<dialog id="dlgStart">
+  <h2>어디에서 시작할까요?</h2>
+  <div id="startOpts"></div>
+  <div class="row" style="justify-content:flex-end; margin-top:14px"><button id="startCancel">취소</button></div>
+</dialog>
+
+<div id="rv" hidden>
+  <div class="bar">
+    <b id="rvTitle"></b><span class="muted small" id="rvFrom"></span><span class="sp" style="flex:1"></span>
+    <span class="small" id="rvMsg"></span>
+    <button class="primary" id="rvSave">저장 (새 판으로)</button><button id="rvClose">닫기</button>
+  </div>
+  <iframe id="rvFrame" title="검토 화면 (이전 형식)"></iframe>
+</div>
+<div id="toast" hidden></div>
+<script>
+/* ============================== settings ============================== */
+const API_URL_FIXED = 'https://script.google.com/macros/s/AKfycbwONkjzJSAgBBMb50YL-rG_leSwalN6EV0CVC-uNvBBVA3OOLJ1B5HEsYwACm23A54I/exec';
+const APP_VERSION = 'sem web 0.7.3';
+const CONFIRM_MAGS = [1000, 2500, 10000, 15000, 20000, 40000, 50000];   // magnifications of the photos in the 11-23 confirmation set
+
+/* ============================== small helpers ============================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = { get(k){ try { return localStorage.getItem(k); } catch (e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e){} }, del(k){ try { localStorage.removeItem(k); } catch (e){} } };
+const SS = { get(k){ try { return sessionStorage.getItem(k); } catch (e){ return null; } }, set(k, v){ try { sessionStorage.setItem(k, v); } catch (e){} }, del(k){ try { sessionStorage.removeItem(k); } catch (e){} } };
+let toastTimer = 0;
+function toast(t, ms){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, ms || 3500); }
+const fmt = (v, d) => v == null || Number.isNaN(v) ? '–' : Number(v).toFixed(d == null ? 3 : d);
+const fmtN = v => v == null ? '–' : Number(v).toLocaleString();
+const when = t => { if (!t) return ''; const d = new Date(t); if (isNaN(d)) return String(t); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+function lkey(n){ let h = 2166136261; for (const ch of String(n).toLowerCase()) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, '0'); }
+const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
+const PRE_KO = {H2S: 'H₂S', DMS: 'DMS', unknown: '미확인'};
+const STATUS = { registered: ['분석 대기', 'wait'], reread_requested: ['다시 판독 대기', 'wait'], needs_side: ['결정 쪽 선택 필요', 'warn'], analyzed: ['분석 완료 · 검토 전', ''], reviewed: ['검토됨', 'ok'], failed: ['분석 실패', 'bad'] };
+const SIDE_KO = {auto: '자동', dark: '어두운 쪽이 결정', bright: '밝은 쪽이 결정', off: '적용 안 함'};
+const STATE_KO = {confirmed: '확인 완료', partial: '부분 검토', not_reviewed: '미검토'};
+const HOLD_KO = {used: '판독', border: '보류: 사진 끝에 닿음', small: '보류: 작음 (지름 8 px 미만)', round: '보류: 둥긂 (삼각형 모양 약함)', 'merged-shape': '보류: 붙은 모양 (여러 결정이 한 윤곽)', background: '보류: 바탕 (결정 사이 빈 공간으로 판단)'};
+const TAG_KO = {iso: '떨어진', touch: '붙은', round: '꼭짓점 둥근', clump: '덩어리'};
+const CONF_KO = {unreviewed: '미검토', kept: '확인 후 유지', edited: '사람 수정', hard: '판독 어려움', excluded: '제외'};
+const EXCL_KO = {background: '바탕', duplicate: '중복', other: '지움', split: '분리됨 (자식 윤곽으로 대체)', merged: '병합됨 (합친 윤곽으로 대체)'};
+const ORIGIN_KO = {auto: '자동 (SAM)', person: '사람이 추가', split: '분리로 생김', merge: '병합으로 생김'};
+const statusTag = s => { const v = STATUS[s] || [s, '']; return `<span class="tag ${v[1]}">${esc(v[0])}</span>`; };
+
+/* ============================== storage link ============================== */
+let API = API_URL_FIXED || LS.get('ws2sem.api') || '', PW = SS.get('ws2sem.pw') || LS.get('ws2sem.pw') || '', WHO = LS.get('ws2sem.who') || '';
+async function api(action, params){
+  let res;
+  try { res = await fetch(API, {method: 'POST', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({password: PW, action}, params || {}))}); }
+  catch (e){ throw new Error('저장소에 연결하지 못했습니다. 인터넷 연결과 연결 주소를 확인하세요.'); }
+  let j; try { j = await res.json(); } catch (e){ throw new Error('저장소의 답을 읽지 못했습니다 (연결 주소가 맞는지 확인하세요).'); }
+  if (!j.ok){ if (j.error === 'password'){ const e = new Error('암호가 맞지 않습니다.'); e.code = 'password'; throw e; } throw new Error(j.error || '알 수 없는 오류'); }
+  return j;
+}
+const fileText = async (id, path) => (await api('file', {photo_id: id, path, as: 'text'})).text;
+const fileUrl = async (id, path) => { const r = await api('file', {photo_id: id, path}); return `data:${r.mime || 'image/jpeg'};base64,${r.b64}`; };
+async function sha16text(t){ const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))); return Array.from(h.slice(0, 8)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+
+/* ============================== legacy 512 px box review (schema 1) ==============================
+   Same rules as ws2read.review.apply_review / core.alignment.  Used only for readings made before 1.4.1 and for opening old saved boxes. */
+const SINGLE = new Set(['iso', 'touch', 'round']);
+function norm(x){
+  if (typeof x === 'boolean' || x == null) return !!x;
+  if (typeof x === 'number') return Math.round(x * 1000) / 1000;
+  if (Array.isArray(x)) return x.map(norm);
+  if (typeof x === 'object'){ const o = {}; Object.keys(x).sort().forEach(k => { if (k !== 't') o[k] = norm(x[k]); }); return o; }
+  return x;
+}
+const sameN = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b));
+const changedFields = (p, q) => ['tag', 'v', 'nodir', 'u', 'cut', 'dirs', 'pts'].filter(k => !sameN(p[k], q[k]));
+const mod = (x, m) => ((x % m) + m) % m, deg = r => r * 180 / Math.PI, r2 = x => Math.round(x * 100) / 100, r4 = x => Math.round(x * 10000) / 10000;
+const centre = pts => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+const inBox = (x, y, b) => b[0] <= x && x < b[0] + b[2] && b[1] <= y && y < b[1] + b[3];
+function vertexDir(pts, v){ const c = centre(pts); return mod(deg(Math.atan2(-(v[1] - c[1]), v[0] - c[0])), 120); }
+function markDir(d){ const ua = [d.a[0] - d.v[0], d.a[1] - d.v[1]], ub = [d.b[0] - d.v[0], d.b[1] - d.v[1]]; const na = Math.hypot(ua[0], ua[1]) || 1, nb = Math.hypot(ub[0], ub[1]) || 1;
+  const w = [ua[0] / na + ub[0] / nb, ua[1] / na + ub[1] / nb]; return mod(deg(Math.atan2(w[1], -w[0])), 120); }
+function alignment(theta, k){ const n = theta.length; if (n < 2) return {n, raw: null, S: null};
+  let re = 0, im = 0; theta.forEach(t => { const a = k * t * Math.PI / 180; re += Math.cos(a); im += Math.sin(a); }); re /= n; im /= n; const S = Math.hypot(re, im);
+  return {n, raw: r4(S), S: r4(Math.sqrt(Math.max(S * S - 1 / n, 0) / (1 - 1 / n)))}; }
+function reviewState(d, preDoc){ const ck = d.checks || {}, unread = ['unreadable', 'none', 'notread'].includes(d.status);
+  if (d.done && (unread || (ck.auto && ck.missing))) return 'confirmed';
+  const pre = {}, now = {}; preDoc.polys.forEach(p => { pre[p.id] = p; }); d.polys.forEach(p => { now[p.id] = p; });
+  const touched = Object.keys(now).some(i => !(i in pre) || changedFields(now[i], pre[i]).length) || Object.keys(pre).some(i => !(i in now)) || ck.auto || ck.missing || d.status;
+  return touched ? 'partial' : 'not_reviewed'; }
+function computeResult(payload, preDoc){
+  const d = (payload.docs || []).find(x => x.box === preDoc.box); if (!d) throw new Error('검토 내용에 이 사진의 상자가 없습니다.');
+  const box = preDoc.box_xywh, pre = {}; preDoc.polys.forEach(p => { pre[p.id] = p; }); const now = {}; d.polys.forEach(p => { now[p.id] = p; });
+  const th = []; let single = 0, marks = 0, kept = 0, changed = 0, added = 0;
+  d.polys.forEach(p => { const q = pre[p.id]; const ch = q ? changedFields(p, q) : null;
+    if (!q) added++; else if (ch.length) changed++; else kept++;
+    const c = centre(p.pts), cin = inBox(c[0], c[1], box);
+    if (SINGLE.has(p.tag) && p.v && !p.nodir && cin){ const a0 = q ? q.auto_theta : null; const vauto = !!q && sameN(q.v, p.v);
+      th.push(r2((vauto && a0 != null) ? a0 : vertexDir(p.pts, p.v))); single++; }
+    (p.dirs || []).forEach(m => { if (inBox(m.v[0], m.v[1], box)){ th.push(r2(markDir(m))); marks++; } }); });
+  const a3 = alignment(th, 3), a6 = alignment(th, 6); const before = preDoc.polys.filter(p => p.auto_theta != null).map(p => p.auto_theta); const b3 = alignment(before, 3), b6 = alignment(before, 6);
+  return {n: a3.n, S3: a3.S, S6: a6.S, S3_raw: a3.raw, S6_raw: a6.raw, single, clump_marks: marks, review_state: reviewState(d, preDoc), box_xywh: box, box_done: !!d.done,
+          before: {n: b3.n, S3: b3.S, S6: b6.S}, changes: {program_outlines: preDoc.polys.length, kept_untouched: kept, changed, deleted: Object.keys(pre).filter(i => !(i in now)).length, added}, computed_by: APP_VERSION};
+}
+
+/* ============================== whole-photo review (schema 2) ==============================
+   The same rules as ws2read/wholereview.py and ws2read/orient.py (Python).  Colab recomputes every saved version in Python and
+   records whether the numbers agree.  Directions: degrees, y up, period 120. */
+const SIZE_TAGS = new Set(['iso', 'round']);
+const STATUS_TAG = {used: 'iso', border: 'iso', small: 'iso', round: 'round', 'merged-shape': 'clump'};
+const RULE = {name: 'main-direction draft 2026-11-25', tol_deg: 15, n_min: 10, p_max: 0.01, similar_ratio: 0.75, period_deg: 120};
+const MAIN_KO = {few: '사진 주방향 판단 보류 (방향 수 부족)', unclear: '사진 주방향 판단 보류 (우세한 방향 불분명)', one: '주방향 있음', two: '두 방향이 비슷하게 나타남'};
+const CLASS_KO = {main: '주방향과 일치', sixty: '주방향에서 약 60°', other: '기타 방향', no_main: '사진 주방향 판단 보류', no_dir: '결정 방향 판독 보류'};
+const r3 = x => x == null ? null : Math.round(x * 1000) / 1000;
+const r1 = x => x == null ? null : Math.round(x * 10) / 10;
+function initialState(o){
+  const st = o.status, before = o.status_before_background || st;
+  const s = {id: String(o.id), num: o.id, origin: 'auto', parents: [], pts: o.pts, redrawn: false, tag: STATUS_TAG[st !== 'background' ? st : before] || 'iso',
+             v: null, v_src: null, nodir: false, marks: [], cut: st === 'border' || before === 'border', u_edge: false, u_dir: false, excluded: null, confirm: 'unreviewed', who: null, at: null};
+  if (st === 'used'){ s.v = o.v; s.v_src = 'auto'; }
+  else if (['border', 'small', 'round'].includes(st)) s.nodir = true;
+  else if (st === 'background'){ s.excluded = {reason: 'background', by: 'auto'}; if (['border', 'small', 'round'].includes(before)) s.nodir = true; }
+  return s;
+}
+function polyAC(pts){ let A = 0, cx = 0, cy = 0; const n = pts.length;
+  for (let i = 0; i < n; i++){ const [x, y] = pts[i], [x2, y2] = pts[(i + 1) % n]; const c = x * y2 - x2 * y; A += c; cx += (x + x2) * c; cy += (y + y2) * c; }
+  A /= 2; if (Math.abs(A) < 1e-9){ const m = centre(pts); return [0, m[0], m[1]]; } return [Math.abs(A), cx / (6 * A), cy / (6 * A)]; }
+const samePt = (a, b) => !!a && !!b && Math.abs(a[0] - b[0]) < 1e-3 && Math.abs(a[1] - b[1]) < 1e-3;
+function centreOf(s, A){ const o = A[s.id]; if (o && s.origin === 'auto' && !s.redrawn) return [o.cx, o.cy]; const r = polyAC(s.pts); return [r[1], r[2]]; }
+function areaOf(s, A){ const o = A[s.id]; if (o && s.origin === 'auto' && !s.redrawn) return o.area_px; return polyAC(s.pts)[0]; }
+function thetaOf(s, A){
+  if (s.excluded || !SINGLE.has(s.tag) || !s.v || s.nodir) return null;
+  const o = A[s.id]; if (o && s.origin === 'auto' && o.moment_ref != null && samePt(s.v, o.v) && s.v_src === 'auto') return r3(o.moment_ref);
+  return r3(vertexDir(s.pts, s.v));
+}
+function cellOf(x, y, cells){ const c = Math.min(Math.floor(x / cells.w), cells.nx - 1), r = Math.min(Math.floor(y / cells.h), cells.ny - 1); return `r${Math.max(r, 0)}c${Math.max(c, 0)}`; }
+function cellRect(key, cells){ const r = Number(key.slice(1, key.indexOf('c'))), c = Number(key.slice(key.indexOf('c') + 1)); return [c * cells.w, r * cells.h, cells.w, cells.h]; }
+function effConfirm(s, A, cells, done){ if (s.excluded) return 'excluded'; const c = s.confirm || 'unreviewed'; if (c === 'unreviewed'){ const [x, y] = centreOf(s, A); if (done.has(cellOf(x, y, cells))) return 'kept'; } return c; }
+function directionsOf(S, A, cells, done){      // done = null: whole photo
+  const out = [];
+  Object.values(S).forEach(s => { if (s.excluded) return; const [x, y] = centreOf(s, A); const t = thetaOf(s, A);
+    if (t != null && (!done || done.has(cellOf(x, y, cells)))) out.push([t, 'single', s.id]);
+    (s.marks || []).forEach((m, i) => { if (!done || done.has(cellOf(m.v[0], m.v[1], cells))) out.push([r3(markDir(m)), 'mark', s.id + '#' + i]); }); });
+  return out;
+}
+function meanK(th, k){ if (!th.length) return [null, 0]; let c = 0, s = 0; th.forEach(t => { c += Math.cos(k * t * Math.PI / 180); s += Math.sin(k * t * Math.PI / 180); }); c /= th.length; s /= th.length;
+  return [mod(deg(Math.atan2(s, c)) / k, 360 / k), Math.hypot(c, s)]; }
+const d120 = (a, b) => { const x = mod(a - b, 120); return Math.min(x, 120 - x); };
+const LF = [0]; function logFact(n){ while (LF.length <= n) LF.push(LF[LF.length - 1] + Math.log(LF.length)); return LF[n]; }
+function binomSf(k, n){ if (k <= 0) return 1; if (k > n) return 0; let t = 0; for (let j = k; j <= n; j++) t += Math.exp(logFact(n) - logFact(j) - logFact(n - j) + n * Math.log(0.5)); return Math.min(1, t); }
+function mainDirection(theta){
+  const th = theta.filter(t => t != null).map(t => mod(t, 120)), n = th.length, T = RULE.tol_deg;
+  const out = {n, state: null, main: null, second: null, n_main: null, n_second: null, n_other: null, p_value: null, ratio: null};
+  if (n < RULE.n_min){ out.state = 'few'; return out; }
+  const ax = meanK(th, 6)[0]; let cen = [mod(ax, 120), mod(ax + 60, 120)];
+  cen = cen.map(c => { const mem = th.filter(t => d120(t, c) <= T); const m = meanK(mem, 3)[0]; return m != null ? m : c; });
+  const cnt = cen.map(c => th.filter(t => d120(t, c) <= T).length); const both = th.filter(t => d120(t, cen[0]) <= T || d120(t, cen[1]) <= T).length;
+  const p = binomSf(both, n); const i = cnt[0] >= cnt[1] ? 0 : 1; const ratio = cnt[i] ? cnt[1 - i] / cnt[i] : 0;
+  Object.assign(out, {p_value: Math.round(p * 1e6) / 1e6, ratio: Math.round(ratio * 1000) / 1000, main: r1(mod(cen[i], 120)), second: r1(mod(cen[1 - i], 120)), n_main: cnt[i], n_second: cnt[1 - i], n_other: n - both});
+  out.state = p > RULE.p_max ? 'unclear' : ratio >= RULE.similar_ratio ? 'two' : 'one';
+  if (out.state === 'unclear'){ out.main = null; out.second = null; }
+  return out;
+}
+function classify(t, M){
+  if (t == null) return {cls: 'no_dir', diff: null};
+  if (!M || !['one', 'two'].includes(M.state)) return {cls: 'no_main', diff: null};
+  const d = d120(t, M.main), T = RULE.tol_deg; return {cls: d <= T ? 'main' : Math.abs(d - 60) <= T ? 'sixty' : 'other', diff: r1(d)};
+}
+function median(a){ const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+function sizeStats(S, A, nm, cells, done){
+  const sides = [], areas = [];
+  Object.values(S).forEach(s => { if (s.excluded || !SIZE_TAGS.has(s.tag) || s.cut) return; const [x, y] = centreOf(s, A); if (done && !done.has(cellOf(x, y, cells))) return;
+    const a = areaOf(s, A); areas.push(a); sides.push(Math.sqrt(4 * a / Math.sqrt(3))); });
+  const k = nm || null, n = sides.length; if (!n) return {n: 0, unit: k ? 'nm' : 'px'};
+  const f = k || 1, sd = sides.map(x => x * f), ar = areas.map(x => x * f * f); const mean = sd.reduce((a, b) => a + b, 0) / n;
+  const sdev = n > 1 ? Math.sqrt(sd.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : null;
+  return {n, unit: k ? 'nm' : 'px', side_mean: r1(mean), side_median: r1(median(sd)), side_sd: sdev == null ? null : r1(sdev), area_mean: r1(ar.reduce((a, b) => a + b, 0) / n), area_median: r1(median(ar)), sides: sd};
+}
+function densCov(S, A, cells, done, nm, W, H){     // reference values: individual crystals per um^2 and outline coverage (same rule as wholereview.density_coverage)
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#000'; let n = 0;
+  const inReg = (x, y) => !done || done.has(cellOf(x, y, cells));
+  Object.values(S).forEach(s => { if (s.excluded) return; g.beginPath(); s.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
+    const [x, y] = centreOf(s, A); if (SINGLE.has(s.tag) && x >= 0 && y >= 0 && x < W && y < H && inReg(x, y)) n++; });
+  const D = g.getImageData(0, 0, W, H).data; let npx = 0, cov = 0;
+  if (!done){ npx = W * H; for (let i = 3; i < D.length; i += 4) if (D[i] >= 128) cov++; }
+  else done.forEach(key => { const r = Number(key.slice(1, key.indexOf('c'))), c = Number(key.slice(key.indexOf('c') + 1)); const y0 = Math.round(r * cells.h), y1 = Math.round((r + 1) * cells.h), x0 = Math.round(c * cells.w), x1 = Math.round((c + 1) * cells.w);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++){ npx++; if (D[(y * W + x) * 4 + 3] >= 128) cov++; } });
+  if (!npx) return {n_single: 0, area_px: 0, area_um2: null, per_um2: null, coverage: null};
+  const um2 = nm ? npx * nm * nm / 1e6 : null; return {n_single: n, area_px: npx, area_um2: um2 ? Math.round(um2 * 1000) / 1000 : null, per_um2: um2 ? Math.round(n / um2 * 1e4) / 1e4 : null, coverage: Math.round(cov / npx * 1e4) / 1e4};
+}
+function scopeResult(S, A, cells, done, nm, scope){
+  const D = directionsOf(S, A, cells, scope === 'done' ? done : null), th = D.map(d => d[0]); const a3 = alignment(th, 3), a6 = alignment(th, 6), M = mainDirection(th);
+  return {scope, n: a3.n, S3: a3.S, S6: a6.S, S3_raw: a3.raw, S6_raw: a6.raw, single: D.filter(d => d[1] === 'single').length, marks: D.filter(d => d[1] === 'mark').length,
+          main: {state: M.state, main: M.main, second: M.second, n_main: M.n_main, n_second: M.n_second, n_other: M.n_other, p_value: M.p_value, ratio: M.ratio}, size: sizeStats(S, A, nm, cells, scope === 'done' ? done : null), dens: EDIT && EDIT.J ? densCov(S, A, cells, scope === 'done' ? done : null, nm, EDIT.J.picture_size[0], EDIT.J.picture_size[1]) : null, _th: th};
+}
+function allResults(J, A, S0, S, cellsDone){
+  const done = new Set(Object.keys(cellsDone || {})), cells = J.cells, nm = J.nm_per_px;
+  const out = {auto: scopeResult(S0, A, cells, null, nm, 'auto'), current: scopeResult(S, A, cells, null, nm, 'current'), done: scopeResult(S, A, cells, done, nm, 'done')};
+  const conf = {}; Object.values(S).forEach(s => { const c = effConfirm(s, A, cells, done); conf[c] = (conf[c] || 0) + 1; });
+  out.cells = {total: cells.nx * cells.ny, done: Array.from(done).sort()}; out.confirm_counts = conf; out.rule = RULE; return out;
+}
+function stripResult(R){ const c = clone(R); ['auto', 'current', 'done'].forEach(k => { if (c[k]){ delete c[k]._th; if (c[k].size) delete c[k].size.sides; } }); c.computed_by = APP_VERSION; return c; }
+
+/* ---- geometry for editing */
+function pip(x, y, pts){ let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++){ const [xi, yi] = pts[i], [xj, yj] = pts[j];
+  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
+function bbox(pts){ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }); return [x0, y0, x1, y1]; }
+function clipHalf(pts, p, q, side){       // keep the part of the polygon on one side of the line p-q (Sutherland–Hodgman with one edge)
+  const f = ([x, y]) => side * ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])); const out = [];
+  for (let i = 0; i < pts.length; i++){ const a = pts[i], b = pts[(i + 1) % pts.length], fa = f(a), fb = f(b);
+    if (fa >= 0) out.push(a);
+    if ((fa >= 0) !== (fb >= 0)){ const t = fa / (fa - fb); out.push([r2(a[0] + t * (b[0] - a[0])), r2(a[1] + t * (b[1] - a[1]))]); } }
+  return out; }
+function rdp(pts, eps){ if (pts.length < 3) return pts; let dmax = 0, idx = 0; const [a, b] = [pts[0], pts[pts.length - 1]];
+  for (let i = 1; i < pts.length - 1; i++){ const p = pts[i]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const d = Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L; if (d > dmax){ dmax = d; idx = i; } }
+  if (dmax > eps){ const l = rdp(pts.slice(0, idx + 1), eps), r = rdp(pts.slice(idx), eps); return l.slice(0, -1).concat(r); } return [a, b]; }
+function unionOutline(polys){          // outline of the union of polygons: rasterise at 1 px, trace the outer boundary (Moore neighbour), simplify
+  const bb = polys.map(bbox); const x0 = Math.floor(Math.min(...bb.map(b => b[0]))) - 2, y0 = Math.floor(Math.min(...bb.map(b => b[1]))) - 2;
+  const W = Math.ceil(Math.max(...bb.map(b => b[2]))) - x0 + 3, H = Math.ceil(Math.max(...bb.map(b => b[3]))) - y0 + 3; const M = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const px = x + x0 + 0.5, py = y + y0 + 0.5; if (polys.some(P => pip(px, py, P))) M[y * W + x] = 1; }
+  // close gaps of up to ~3 px between outlines that touch on the photo (SAM outlines of neighbours rarely share exact edges): dilate, then erode, by 2 px
+  const morph = (src, grow) => { const out = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ let v = grow ? 0 : 1;
+      for (let dy = -2; dy <= 2 && (grow ? !v : v); dy++) for (let dx = -2; dx <= 2; dx++){ const xx = x + dx, yy = y + dy; const s = xx < 0 || yy < 0 || xx >= W || yy >= H ? 0 : src[yy * W + xx]; if (grow && s){ v = 1; break; } if (!grow && !s){ v = 0; break; } }
+      out[y * W + x] = v; } return out; };
+  const Mc = morph(morph(M, true), false); for (let i = 0; i < W * H; i++) M[i] = M[i] || Mc[i];
+  // largest 4-connected component only
+  const lab = new Int32Array(W * H); let best = 0, bestN = 0, cur = 0;
+  for (let i = 0; i < W * H; i++){ if (!M[i] || lab[i]) continue; cur++; let n = 0; const st = [i]; lab[i] = cur;
+    while (st.length){ const j = st.pop(); n++; const x = j % W, y = (j / W) | 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) return; const k = yy * W + xx; if (M[k] && !lab[k]){ lab[k] = cur; st.push(k); } }); }
+    if (n > bestN){ bestN = n; best = cur; } }
+  let total = 0; for (let i = 0; i < W * H; i++) if (M[i]) total++; if (bestN < 0.97 * total) return 'apart';
+  const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H && lab[y * W + x] === best;
+  let s = -1; for (let i = 0; i < W * H; i++) if (lab[i] === best){ s = i; break; } if (s < 0) return null;
+  const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]]; const sx = s % W, sy = (s / W) | 0; const path = [[sx, sy]];
+  let cx = sx, cy = sy, back = 4, guard = 0;
+  while (guard++ < 200000){ let found = false;
+    for (let k = 1; k <= 8; k++){ const d = (back + k) % 8; const nx = cx + dirs[d][0], ny = cy + dirs[d][1]; if (inside(nx, ny)){ cx = nx; cy = ny; back = (d + 4) % 8; found = true; break; } }
+    if (!found || (cx === sx && cy === sy)) break; path.push([cx, cy]); }
+  const pts = path.map(([x, y]) => [x + x0 + 0.5, y + y0 + 0.5]); if (pts.length < 3) return null;
+  let far = 0, fd = -1; pts.forEach((p, i) => { const d = Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]); if (d > fd){ fd = d; far = i; } });   // a closed loop is simplified as two open halves
+  const simp = rdp(pts.slice(0, far + 1), 0.8).slice(0, -1).concat(rdp(pts.slice(far).concat([pts[0]]), 0.8).slice(0, -1));
+  return simp.map(([x, y]) => [r2(x), r2(y)]);
+}
+
+/* ============================== list ============================== */
+let INDEX = null, CUR = null;
+function show(id){ ['#login', '#list', '#detail'].forEach(s => { $(s).hidden = s !== id; }); const inside = id !== '#login';
+  ['#btnUpload', '#btnLogout'].forEach(s => { $(s).hidden = !inside; }); $('#btnList').hidden = id !== '#detail'; $('#whoami').textContent = inside ? WHO : ''; }
+function showLogin(msg){ $('#apiRow').hidden = !!API_URL_FIXED; $('#inApi').value = API; $('#inWho').value = WHO; $('#inRemember').checked = !!LS.get('ws2sem.pw'); $('#loginErr').textContent = msg || ''; show('#login'); ($('#inPw')).focus(); }
+async function doLogin(){
+  if (!API_URL_FIXED) API = $('#inApi').value.trim(); PW = $('#inPw').value; WHO = $('#inWho').value.trim().slice(0, 40);
+  if (!API){ $('#loginErr').textContent = '저장소 연결 주소를 넣으세요.'; return; } if (!WHO){ $('#loginErr').textContent = '이름을 넣으세요.'; return; }
+  $('#btnLogin').disabled = true; $('#loginErr').textContent = '확인 중…';
+  try { const r = await api('ping'); LS.set('ws2sem.api', API); LS.set('ws2sem.who', WHO); SS.set('ws2sem.pw', PW); if ($('#inRemember').checked) LS.set('ws2sem.pw', PW); else LS.del('ws2sem.pw'); $('#ver').textContent = `${APP_VERSION} · 저장소 ${r.version}`; await loadList(); await navBoot(); }
+  catch (e){ $('#loginErr').textContent = e.message; }
+  $('#btnLogin').disabled = false;
+}
+async function loadList(){ if (!(await leaveOk())) return; EDIT = null; CUR = null; show('#list'); navSyncList(); $('#listInfo').textContent = '불러오는 중…';
+  try { INDEX = (await api('list')).index; renderList();
+    // photos still waiting: ask the storage link to pick up results Colab may have left (cheap: only those photos)
+    const wait = Object.values(INDEX.photos || {}).filter(r => r.status === 'registered' || r.status === 'reread_requested').map(r => r.photo_id);
+    if (wait.length){ const r = await api('sync', {photo_ids: wait.slice(0, 30)}); if (r.synced && r.synced.length){ INDEX = (await api('list')).index; renderList(); } } }
+  catch (e){ if (e.code === 'password') return showLogin(e.message); $('#listInfo').textContent = e.message; } }
+function mainText(m){ if (!m) return '–'; if (m.state === 'one') return `${fmt(m.main, 1)}°`; if (m.state === 'two') return `${fmt(m.main, 1)}° (두 방향 비슷)`; return m.state === 'few' ? '판단 보류 (수 부족)' : '판단 보류'; }
+const LIST_EXTRA = {run: '런', rel: '상대 경로', txt: '장비 TXT', who: '등록', ndir: '방향 수', main: '주방향', cells: '검토 범위'};
+function listExtra(){ try { return JSON.parse(LS.get('ws2sem.cols') || '[]'); } catch (e){ return []; } }
+const RUNS_OPEN_MAX = 5, LISTF = {key: null, ovr: {}, runs: [], forced: false};   // up to this many runs: all open at first; more: folded
+function runsOvr(){ try { return JSON.parse(LS.get('ws2sem.runs') || '{}'); } catch (e){ return {}; } }
+function setRunOpen(runs, open){ const o = LISTF.forced ? LISTF.ovr : runsOvr(); runs.forEach(r => { o[r] = open; }); if (!LISTF.forced) LS.set('ws2sem.runs', JSON.stringify(o)); renderList(); }
+function renderList(){
+  const q = $('#q').value.trim().toLowerCase(), fs = $('#fStatus').value, fp = $('#fPre').value, ft = $('#fTxt').value, X = listExtra();
+  let rows = Object.values((INDEX && INDEX.photos) || {});
+  rows = rows.filter(r => (!fs || r.status === fs || (fs === 'registered' && r.status === 'reread_requested')) && (!fp || r.precursor === fp) && (!ft || (ft === 'yes') === !!r.instrument_txt) &&
+    (!q || [r.run, r.position, r.file, r.rel_path, r.uploader, r.photo_id, r.note].some(v => String(v || '').toLowerCase().includes(q))));
+  rows.sort((a, b) => String(a.run).localeCompare(String(b.run)) || String(a.position).localeCompare(String(b.position)) || (a.magnification || 0) - (b.magnification || 0) || String(a.file).localeCompare(String(b.file)));
+  const total = Object.keys((INDEX && INDEX.photos) || {}).length;
+  $('#tbl thead').innerHTML = `<tr><th>런 · 사진</th><th>위치 · 배율</th><th>전구체</th><th>상태</th><th class="num">S3</th><th>마지막 검토</th>${X.map(k => `<th>${LIST_EXTRA[k]}</th>`).join('')}</tr>`;
+  const nameN = {}; rows.forEach(r => { nameN[r.file] = (nameN[r.file] || 0) + 1; });
+  const folder = r => { const p = String(r.rel_path || '').split('/'); return p.length > 1 ? p[p.length - 2] : ''; };
+  const s3of = r => { const a = r.auto, v = r.review; return v && v.schema === 2 ? v.S3 : a ? a.whole.S3 : null; };
+  const rowHtml = r => { const a = r.auto, v = r.review, v2 = v && v.schema === 2;
+    const s3 = s3of(r); const src = v2 ? '<span class="tag blue tiny">수정</span>' : a ? '<span class="tag wait tiny">자동</span>' : '';
+    const ex = {run: esc(r.run || '–'), rel: `<span class="muted small">${esc(r.rel_path || '')}</span>`, txt: r.instrument_txt ? '있음' : '<span class="muted">없음</span>', who: `<span class="muted small">${esc(r.uploader || '')} ${esc(when(r.registered_at))}</span>`,
+                ndir: v2 ? v.n_dir : a ? a.whole.read : '–', main: v2 ? esc(mainText(v.main)) : '–', cells: v2 ? `${v.cells_done}/${v.cells_total}칸` : '–'};
+    return `<tr class="pick" data-id="${esc(r.photo_id)}"><td><b>${esc(r.file.replace(/\.[^.]+$/, ''))}</b>${nameN[r.file] > 1 ? ` <span class="muted tiny" title="${esc(r.rel_path)}">${esc(folder(r) || r.photo_id.slice(0, 8))}</span>` : ''}</td><td>${esc(r.position || '–')} · ${r.magnification ? fmtN(r.magnification) + '배' : '배율 –'}</td><td>${esc(PRE_KO[r.precursor] || r.precursor)}</td>
+      <td>${statusHtml(r)}</td><td class="num">${fmt(s3)} ${src}</td><td class="small">${v ? `${esc(v.who)} · ${esc(when(v.at))}` : '<span class="muted">–</span>'}</td>${X.map(k => `<td>${ex[k]}</td>`).join('')}</tr>`; };
+  // one block per run: a header line with the run's summary, then its photos (the header folds the block)
+  const G = []; rows.forEach(r => { const k = r.run || ''; let g = G[G.length - 1]; if (!g || g.run !== k){ g = G.find(x => x.run === k); if (!g){ g = {run: k, rows: []}; G.push(g); } } g.rows.push(r); });
+  const noRun = G.findIndex(g => !g.run); if (noRun >= 0) G.push(G.splice(noRun, 1)[0]);
+  const forced = !!(q || fs || fp || ft), fkey = [q, fs, fp, ft].join('|'); if (LISTF.key !== fkey){ LISTF.key = fkey; LISTF.ovr = {}; }
+  const ovr = forced ? LISTF.ovr : runsOvr(), isOpen = g => g.run in ovr ? !!ovr[g.run] : (forced || G.length <= RUNS_OPEN_MAX);
+  LISTF.runs = G.map(g => g.run); LISTF.forced = forced;
+  $('#listInfo').textContent = total ? `런 ${G.length}개 · 사진 ${rows.length} / ${total}장` : '아직 등록된 사진이 없습니다. 오른쪽 위 "폴더·사진 등록"으로 시작하세요.';
+  $('#runsOpen').hidden = $('#runsClose').hidden = G.length < 2;
+  const all = Object.values((INDEX && INDEX.photos) || {}), runsOf = k => new Set(all.filter(r => !k || r.precursor === k).map(r => r.run || '')).size;
+  $('#preChips').innerHTML = [['', '전체'], ['H2S', 'H₂S'], ['DMS', 'DMS'], ['unknown', '미확인']].filter(([k]) => !k || runsOf(k)).map(([k, n]) => `<button class="pchip ${fp === k ? 'on' : ''}" data-pre="${k}">${n} <span>(${runsOf(k)})</span></button>`).join('');
+  const kind = r => { const v = r.review || r.latest_review; return r.status === 'reviewed' ? (v && v.schema === 2 && v.cells_total && v.cells_done < v.cells_total ? 'part' : 'done') : r.status === 'analyzed' ? 'todo' : r.status === 'needs_side' ? 'side' : r.status === 'failed' ? 'fail' : 'wait'; };
+  const KIND = [['done', '검토됨', 'ok'], ['part', '검토 중', 'blue'], ['todo', '검토 전', ''], ['side', '결정 쪽 선택 필요', 'warn'], ['wait', '분석 대기', 'wait'], ['fail', '분석 실패', 'bad']];
+  $('#tbl tbody').innerHTML = G.map(g => { const R = g.rows, open = isOpen(g), n = {}; R.forEach(r => { const k = kind(r); n[k] = (n[k] || 0) + 1; });
+    const pre = [...new Set(R.map(r => PRE_KO[r.precursor] || r.precursor))].join('·'), pos = new Set(R.map(r => r.position || '')).size, mags = [...new Set(R.map(r => r.magnification).filter(Boolean))].sort((a, b) => a - b);
+    const S = R.map(s3of).filter(x => x != null), lo = Math.min(...S), hi = Math.max(...S);
+    const last = R.map(r => r.review).filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+    return `<tr class="grp ${open ? 'open' : ''}" data-run="${esc(g.run)}" tabindex="0" role="button" aria-expanded="${open}"><td><div class="grow"><span class="gcar">›</span><b class="grun">${esc(g.run || '런 미입력')}</b><span class="muted small">사진 ${R.length}장</span></div></td>
+        <td class="small">위치 ${pos}곳${mags.length ? ' · ' + (mags.length > 2 ? `${fmtN(mags[0])}–${fmtN(mags[mags.length - 1])}배` : mags.map(m => fmtN(m) + '배').join(', ')) : ''}</td><td>${esc(pre)}</td>
+        <td><span class="gstat">${KIND.filter(k => n[k[0]]).map(k => `<span class="tag ${k[2]} tiny">${k[1]} ${n[k[0]]}</span>`).join('')}</span></td>
+        <td class="num small" title="이 런의 사진별 S3 범위 (검토본이 있으면 검토본 값). 런 전체를 합친 값이 아닙니다.">${S.length ? (lo === hi ? fmt(lo) : fmt(lo) + ' – ' + fmt(hi)) : '–'}</td>
+        <td class="small">${last ? `${esc(last.who)} · ${esc(when(last.at))}` : '<span class="muted">–</span>'}</td>${X.map(() => '<td></td>').join('')}</tr>` + (open ? R.map(rowHtml).join('') : ''); }).join('');
+  $('#colPick').innerHTML = Object.entries(LIST_EXTRA).map(([k, v]) => `<label class="small" style="display:flex; gap:4px; align-items:center"><input type="checkbox" data-col="${k}" ${X.includes(k) ? 'checked' : ''}>${v}</label>`).join('');
+}
+$('#tbl tbody').addEventListener('click', e => { const g = e.target.closest('tr.grp'); if (g) return setRunOpen([g.dataset.run], !g.classList.contains('open')); const tr = e.target.closest('tr.pick'); if (tr) openDetail(tr.dataset.id); });
+$('#tbl tbody').addEventListener('keydown', e => { const g = e.target.closest('tr.grp'); if (g && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); setRunOpen([g.dataset.run], !g.classList.contains('open')); } });
+
+/* ============================== detail ============================== */
+function currentAuto(m){ const A = m.auto || []; if (!A.length) return null; return A.find(x => x.k === m.auto_current) || A[A.length - 1]; }
+let EDIT = null;          // whole-photo review state of the open photo
+async function leaveOk(){ if (EDIT && EDIT.dirty){ return window.confirm ? confirm('저장하지 않은 수정이 있습니다. 이 PC에는 임시로 남아 있어 다시 열면 이어서 할 수 있습니다. 나갈까요?') : true; } return true; }
+async function openDetail(id, fromNav, mode){
+  if (!(await leaveOk())) return false; EDIT = null; if (!fromNav) navPush({v: 'photo', id});
+  show('#detail'); const el = $('#detail'); el.innerHTML = '<div class="card">불러오는 중…</div>';
+  try { CUR = await api('get', {photo_id: id}); CUR.viewK = null; if (mode) CUR.openMode = mode; } catch (e){ if (e.code === 'password') return showLogin(e.message); el.innerHTML = `<div class="card err">${esc(e.message)}</div>`; return; }
+  renderDetail();
+}
+function statusHtml(m){ const v = m.review || m.latest_review;
+  return v && v.schema === 2 && m.status === 'reviewed' && v.cells_total && v.cells_done < v.cells_total ? `<span class="tag blue">검토 중 ${v.cells_done}/${v.cells_total}칸</span>` : statusTag(m.status); }
+function headHtml(m){
+  const out = m.magnification && (m.magnification < CONFIRM_MAGS[0] || m.magnification > CONFIRM_MAGS[CONFIRM_MAGS.length - 1]);
+  return `<div class="row" id="dHead" style="margin-bottom:8px"><button id="btnBack" class="backb" title="뒤로 (검토 중이면 결과 화면으로, 결과 화면이면 목록으로)">‹ 목록</button><h2 style="margin:0">${esc(m.run || '런 미입력')} · ${esc(m.position || '위치 미입력')} · ${m.magnification ? fmtN(m.magnification) + '배' : '배율 미입력'}</h2>${statusHtml(m)}
+    ${out ? `<span class="tag warn" title="이번 확인 자료에 포함된 촬영 배율: ${CONFIRM_MAGS.map(fmtN).join(', ')}배">확인 자료 배율 범위 밖</span>` : ''}<span class="muted small">${esc(m.file.replace(/\.[^.]+$/, ''))}</span></div>`;
+}
+function shotInfoHtml(m){
+  const ins = m.instrument || {};
+  return `<dl class="kv"><dt>파일</dt><dd>${esc(m.rel_path || m.file)}</dd><dt>사진 ID</dt><dd>${esc(m.photo_id)}</dd><dt>전구체</dt><dd>${esc(PRE_KO[m.precursor] || m.precursor || '미확인')}</dd>
+    <dt>화소 크기</dt><dd>${m.nm_per_px ? fmt(m.nm_per_px, 4) + ' nm/px' : '미정 (px로만 표시)'}${m.nm_per_px_source ? ` <span class="muted">(${esc(m.nm_per_px_source)})</span>` : ''}</dd>
+    <dt>장비 TXT</dt><dd>${ins.file ? esc(ins.file) + (ins.paired_by === 'person' ? ' (사람이 연결)' : '') : '없음'}</dd><dt>등록</dt><dd>${esc(m.uploader || '')} ${esc(when(m.registered_at))}</dd>${m.note ? `<dt>메모</dt><dd>${esc(m.note)}</dd>` : ''}</dl>
+    <div class="row" style="margin-top:6px"><button id="btnMeta">정보 고치기</button><span style="flex:1"></span><button id="btnDel" class="warnb" title="사진 목록과 Colab 분석에서 빼고, 저장소의 deleted 폴더로 옮깁니다. 목록의 '지운 사진'에서 되살릴 수 있습니다.">이 사진 지우기</button></div>`;
+}
+function renderDetail(){
+  const m = CUR.meta, a = currentAutoView(m), el = $('#detail');
+  if (!a){
+    el.innerHTML = headHtml(m) + `<div class="card"><p>${m.status === 'failed' ? '분석에 실패했습니다.' : '아직 분석 전입니다. Colab을 실행하면 결과가 붙습니다.'}</p>
+      ${m.status === 'failed' ? `<p class="err small">${esc(m.error || '')}</p><button id="btnRetry">다시 시도 요청</button>` : ''}</div>` + logHtml(m);
+    return;
+  }
+  if (!a.objects){ renderLegacy(); return; }
+  el.innerHTML = headHtml(m) + `<div id="mainArea"><div class="card muted">불러오는 중…</div></div>
+    <details class="card fold" id="dAnal"><summary><b>분석 상세</b> <span class="muted small">방향·크기 분포, 밀도·피복률, 계산 기준</span></summary><div id="analBody"></div></details>
+    <details class="card fold" id="dList"><summary><b>결정 목록</b> <span class="muted small" id="listSum"></span></summary><div id="listBody"></div></details>
+    <details class="card fold" id="dLog"><summary><b>촬영 정보 · 기록</b> <span class="muted small">검토본 판, 수정 이력</span></summary><div id="logBody"></div></details>`;
+  const n = CUR.openN, mode = CUR.openMode; CUR.openN = null; CUR.openMode = null;
+  loadEdit(a, n).then(() => { if (!EDIT) return; EDIT.ui = mode || 'view'; renderMain(); }).catch(e => { toast(e.message, 7000); });
+}
+function variantsHtml(){
+  const m = CUR.meta, a = EDIT.a, A = (m.auto || []).filter(x => x.objects); if (A.length < 2 && m.status !== 'needs_side') return '';
+  const btns = A.map(x => `<button data-k="${x.k}" class="pickAuto ${x.k === a.k ? 'on' : ''}">${esc(SIDE_KO[x.crystal_side_asked] || x.crystal_side_asked)}${x.crystal_side_asked === 'auto' && !x.background_applied ? ' (건너뜀)' : ''}</button>`).join('');
+  return m.status === 'needs_side' ? `<div class="note small banner"><b>결정 쪽을 골라 주세요.</b> 원본을 보고 결정인 쪽을 누르세요: ${btns}</div>` : `<div class="row small" style="margin-bottom:6px"><span class="muted">판독본</span>${btns}</div>`;
+}
+const LEGEND = `<div class="legend tiny muted"><i style="background:#22c55e"></i>방향 있음<i style="background:#facc15"></i>방향 없음<i style="background:#38bdf8"></i>고침<i style="background:#f472b6"></i>사람이 그림<i style="background:#94a3b8"></i>지움·바탕</div>`;
+const chk = (key, label) => `<label><input type="checkbox" data-opt="${key}" ${EDIT.opt[key] ? 'checked' : ''}>${label}</label>`;
+const VIEWER = `<div id="pv"><canvas id="pvCv"></canvas><canvas id="pvCv2"></canvas><canvas id="pvLoupe" width="300" height="300"></canvas><div id="pvHud"></div><div id="pvMode" hidden></div><div id="pvRawTag" hidden>원본 (보정·윤곽 없음) · 십자선 = 펜 위치</div></div>`;
+const TOOLS_HTML = `<div class="toolpanel">
+  <div class="tline"><span class="tlabel">유형</span><div class="trow" id="tagRow" role="group" aria-label="유형"></div><span class="tview"><button class="tool" id="penonly" aria-pressed="false">펜으로만</button><button class="tool" id="splitBtn" aria-pressed="false">원본 나란히</button></span></div>
+  <div class="tline"><span class="tlabel">도구</span><div class="trow" id="toolRow" role="toolbar" aria-label="도구">
+    <span class="tgroup"><button class="tool" data-mode="free" title="F">✎ 따라 그리기</button><button class="tool" data-mode="click" title="P">• 점 찍기</button><button class="tool" data-mode="sel" title="S">선택</button><button class="tool" data-mode="dir" title="V">꼭짓점(방향)</button><button class="tool" data-mode="cdir" title="C">덩어리 방향</button></span>
+    <span class="sep"></span><button class="tool" id="tUndo" title="Z">↶ 되돌리기</button>
+    <span class="tctx"><button class="tool go" id="closepoly" hidden title="Enter">닫기 ✓</button><button class="tool warn" id="delsel" hidden title="Delete">지우기</button><button class="tool" id="redrawBtn" hidden title="R" aria-pressed="false">다시 그리기</button><button class="tool warn" id="nodirBtn" hidden>방향 판독 어려움</button><button class="tool" id="cdirnext" hidden>덩어리 바꾸기</button></span>
+    <span class="tview"><button class="tool" id="zFit2" title="0">맞춤</button><button class="tool sq" id="zIn" aria-label="확대">＋</button><button class="tool sq" id="zOutB" aria-label="축소">－</button></span>
+  </div></div></div>`;
+const KEYS_TXT = '1–4 유형 · U 경계 불확실 · X 잘림 · F 그리기 · P 점 · S 선택 · V 꼭짓점 · C 덩어리 방향 · Z 되돌리기 · 0 맞춤 · Space 누른 채 끌기 이동 · Delete 지우기 · R 다시 그리기 · N 다음 미검토 결정 · Esc 취소 / 두 손가락: 확대·이동 · 펜으로만: 펜만 그리고 손가락은 이동·확대';
+const cellName = key => { const C = EDIT.J.cells, r = Number(key.slice(1, key.indexOf('c'))), c = Number(key.slice(key.indexOf('c') + 1)); return `${r * C.nx + c + 1}번 칸`; };
+function cellKeys(){ const C = EDIT.J.cells, K = []; for (let r = 0; r < C.ny; r++) for (let c = 0; c < C.nx; c++) K.push(`r${r}c${c}`); return K; }
+function srcLabel(){
+  if (EDIT.mode === 'auto') return '사진 전체 · 자동 판독';
+  const nd = Object.keys(EDIT.cellsDone).length, tot = cellKeys().length;
+  if (!EDIT.base_n && !EDIT.dirty) return '사진 전체 · 자동 판독 (검토 전)';
+  return `사진 전체 · 수정 반영 | ${nd}/${tot}칸 검토 완료${EDIT.dirty ? ' · 저장 안 됨' : ''}`;
+}
+function renderMain(){
+  const review = EDIT.ui === 'review'; EDIT.tab = review ? 'edit' : 'res'; if (review) EDIT.mode = 'cur'; const T = toolState(); T.draft = null; T.cdraft = []; T.dirSel = null; T.cSel = null; T.lastPt = null;
+  if ($('#btnBack')) $('#btnBack').textContent = review ? '‹ 결과 화면' : '‹ 목록';
+  const opts = `<details class="optmenu"><summary>표시 설정</summary><div class="optbox">${chk('out', '윤곽')}${chk('arr', '방향 화살표')}${chk('exc', '바탕·지운 윤곽')}${review ? chk('grid', '칸 경계') +
+    `<label class="rng">밝기<input type="range" id="rBr" min="-80" max="80" value="${T.br}"></label><label class="rng">대비<input type="range" id="rCt" min="50" max="250" value="${T.ct}"></label>` : ''}</div></details>`;
+  const find = `<input id="selQ" type="search" placeholder="번호 찾기" style="width:92px">`;
+  const bar = review
+    ? `<div class="tb rbar"><button class="primary" id="btnSave" disabled>수정 저장</button><span class="sep"></span>
+        <span id="cellBar"></span><span style="flex:1"></span>${find}${chk('num', '번호')}${opts}<button id="zFit">전체</button><button id="endReview">검토 마치기</button></div>`
+    : `<div class="tb"><span class="srcchip" id="srcChip"></span><span style="flex:1"></span>${find}${chk('num', '번호')}${opts}<button id="zFit">전체</button></div>`;
+  $('#mainArea').innerHTML = (review ? '<div id="draftBanner"></div>' : variantsHtml()) + `<div class="wgrid"><div>${bar}${VIEWER}${review ? TOOLS_HTML : ''}<div class="hintline"><span class="small muted" id="hint"></span>${LEGEND}</div></div>
+    <div id="side">${review ? '' : '<div class="card" id="keyCard"></div>'}<div class="card" id="selCard"></div></div></div>`;
+  wireViewer(); fitView();
+  if (review){ const K = cellKeys(); if (!EDIT.curCell) EDIT.curCell = K.find(k => !EDIT.cellsDone[k]) || K[0]; if (!EDIT.sel){ const R = cellRect(EDIT.curCell, EDIT.J.cells); showRect(R[0], R[1], R[2], R[3], 14); } else centerOn(EDIT.S[EDIT.sel]); }
+  else if (EDIT.sel && viewS()[EDIT.sel]) centerOn(viewS()[EDIT.sel]);
+  $('#hint').innerHTML = review ? `빠진 결정은 따라 그리기·점 찍기로 그리고 꼭짓점(방향)을 찍습니다. 틀린 윤곽은 선택 → 지우기, 모양만 틀리면 선택 → 다시 그리기로 그 자리에서 고칩니다. <span class="kbd" title="${KEYS_TXT}">단축키</span>` : '';
+  if (review){ renderTools(); renderTags(); applySplit(); }
+  if (review && EDIT.draft){ const dr = EDIT.draft;
+    $('#draftBanner').innerHTML = `<div class="note small banner">저장하지 않은 수정 ${dr.events.length}건이 이 PC에 있습니다 (${esc(when(dr.at))}). <button id="drUse">이어서 하기</button> <button id="drDrop">버리기</button></div>`;
+    $('#drUse').onclick = () => { EDIT.S = clone(EDIT.S0); Object.entries(dr.objs || {}).forEach(([k, v]) => { EDIT.S[k] = v; });
+      EDIT.cellsDone = dr.cells_done || {}; EDIT.events = dr.events; EDIT.dirty = true; EDIT.draft = null; EDIT.nextNum = Math.max(EDIT.nextNum, ...Object.values(EDIT.S).map(s => Number(s.num) + 1 || 0)); $('#draftBanner').innerHTML = ''; refreshAll(); };
+    $('#drDrop').onclick = () => { LS.del(EDIT.draftKey); EDIT.draft = null; $('#draftBanner').innerHTML = ''; }; }
+  $('#logBody').innerHTML = shotInfoHtml(CUR.meta) + logHtml(CUR.meta);
+  refreshAll();
+}
+const METHOD_DIR = `<ul class="small" style="margin:6px 0; padding-left:18px"><li>허용각 ±${RULE.tol_deg}°, 120° 주기 (119°와 1°는 2° 차이)</li><li>방향 ${RULE.n_min}개 미만 → 판단 보류 (수 부족)</li>
+  <li>두 방향군(주방향, +60°) 안에 든 비율이 우연(무작위면 절반)보다 크지 않으면 (이항 검정 p > ${RULE.p_max}) → 판단 보류 (불분명)</li><li>작은 쪽 / 큰 쪽 ≥ ${RULE.similar_ratio} → 두 방향이 비슷하게 나타남</li><li>규칙은 초안이며 예시 사진을 더 본 뒤 고정합니다.</li></ul>`;
+const METHOD_DENS = `<ul class="small" style="margin:6px 0; padding-left:18px"><li>밀도: 제외되지 않은 개별 결정(떨어진·붙은·꼭짓점 둥근, 덩어리 제외) 수 / 정보 띠를 뺀 사진 넓이</li><li>피복률: 제외되지 않은 모든 윤곽의 합집합 / 같은 넓이 (겹침은 한 번)</li>
+  <li>11/23 확인 자료 16칸에서 사람 라벨과 비교: 밀도 차이 중앙값 −3 %(확인용)·0 %(DMS), 칸별 −20 ~ +146 %; 피복률 −4.1·−1.0 %p, 칸별 −31.5 ~ +3.2 %p. 덩어리는 한 개로 세고, 50,000배·밝은 결정 사진에서 차이가 컸습니다.</li></ul>`;
+const METHOD_SCOPE = `<ul class="small" style="margin:6px 0; padding-left:18px"><li>최초 자동: SAM 판독 그대로. 수정 반영: 저장한 수정 + 아직 안 본 자동 결정. 검토 완료 영역: "이 칸 검토 완료"를 누른 칸 안(윤곽 중심 기준).</li>
+  <li>방향: 제외되지 않은 개별 결정의 꼭짓점 방향 + 덩어리 안에 표시한 방향. S3·S6는 기존 보정식. 크기: 떨어진·꼭짓점 둥근 결정 중 사진 끝에 안 잘린 것, 같은 넓이 정삼각형의 한 변.</li><li>Colab이 저장된 검토본을 파이썬으로 다시 계산해 웹 값과 대조합니다.</li></ul>`;
+function logKo(g){ if (g.what === 'registered') return '사진 등록'; if (g.what === 'deleted') return '사진 지움' + (g.reason ? ': ' + g.reason : ''); if (g.what === 'restored') return '지운 사진 되살림'; if (g.what === 'analyzed') return `자동 판독 완료 (판독본 ${g.k})`; if (g.what === 'failed') return '분석 실패: ' + (g.error || ''); if (g.what === 'review saved') return `검토본 ${g.n}판 저장` + (g.schema === 2 ? ` (사진 전체${g.base_n ? ', ' + g.base_n + '판에서 이어서' : ''})` : ' (상자 · 이전 형식)');
+  if (g.what === 'details changed') return '정보 고침: ' + Object.entries(g.changes || {}).map(([k, v]) => `${k} ${v[0] == null ? '–' : v[0]} → ${v[1] == null ? '–' : v[1]}`).join(', ');
+  if (/^automatic reading/.test(g.what)) return g.what.replace(/automatic reading (\d+) chosen/, '자동 판독본 $1 선택'); if (/^crystal side/.test(g.what)) return '결정 쪽 다시 판독 요청'; if (g.what === 'retry requested') return '다시 시도 요청'; return g.what; }
+function logHtml(m){
+  return `<div class="card" id="logCard"><h2 title="검토본은 저장할 때마다 새 판으로 쌓이고 지워지지 않습니다. '이 판 열기'로 불러와 고쳐 저장하면 그 판에서 이어진 새 판이 됩니다.">기록 ⓘ</h2><div class="scrollbox small" style="max-height:220px"><table><tbody>${(m.log || []).slice().reverse().map(g => `<tr><td>${esc(when(g.at))}</td><td>${esc(g.who || '')}</td><td style="white-space:normal">${esc(logKo(g))}</td><td>${g.what === 'review saved' ? (g.schema === 2 ? `<button class="openV2" data-n="${g.n}">이 판 열기</button>` : `<button class="openRev" data-n="${g.n}">이 판 열기 (이전 형식)</button>`) : ''}</td></tr>`).join('')}</tbody></table></div>
+    </div>`;
+}
+
+/* ============================== whole-photo review: loading ============================== */
+const IMG_CACHE = {};
+async function loadEdit(a, versionN){
+  const m = CUR.meta; const pid = m.photo_id;
+  const draftKey = `ws2sem.draft.${pid}.${a.k}`;
+  const [jt, imgUrl] = await Promise.all([fileText(pid, `auto/${a.k}/objects.json`), IMG_CACHE[pid + '|' + (a.view || '')] || fileUrl(pid, a.view || `original/${m.file}`)]);
+  IMG_CACHE[pid + '|' + (a.view || '')] = imgUrl;
+  const J = JSON.parse(jt), A = {}; J.objects.forEach(o => { A[String(o.id)] = o; }); const fp = await sha16text(jt);
+  if (CUR.meta.photo_id !== pid) return;
+  const S0 = {}; J.objects.forEach(o => { S0[String(o.id)] = initialState(o); });
+  // starting point: the version asked for, else the latest whole-photo version on this automatic reading, else the automatic start
+  let base = null; const lr = m.latest_review; const wantN = versionN != null ? versionN : (lr && lr.schema === 2 && lr.auto_k === a.k ? lr.n : null);
+  if (wantN != null){ const f = (CUR.reviews || []).find(x => Number(x.slice(0, 4)) === wantN); if (f){ base = JSON.parse(await fileText(pid, 'reviews/' + f)); if (base.auto_k !== a.k) base = null; } }
+  const S = clone(S0); if (base) Object.entries(base.objs || {}).forEach(([k, v]) => { S[k] = v; });
+  const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('사진을 열지 못했습니다.')); img.src = imgUrl; });
+  EDIT = {pid, a, J, A, fp, S0, S, img, base_n: base ? base.n : 0, baseRec: base, cellsDone: clone(base ? base.cells_done || {} : {}), events: [], undo: [], dirty: false, sel: null, mode: 'cur', tool: null, tpts: [],
+          view: {s: 1, ox: 0, oy: 0}, versions: null, tab: 'res', opt: {out: true, num: false, arr: true, exc: false, grid: true}, draftKey, nextNum: Math.max(...Object.values(S).map(s => Number(s.num) || 0), ...J.objects.map(o => o.id)) + 1, curCell: null};
+  const dr = (() => { try { return JSON.parse(LS.get(draftKey) || 'null'); } catch (e){ return null; } })();
+  EDIT.draft = dr && dr.events && dr.events.length && dr.base_n === EDIT.base_n ? dr : null;
+}
+function diffObjs(){       // what a saved version holds: every object that differs from the automatic start, or was confirmed, or is new
+  const out = {}; Object.values(EDIT.S).forEach(s => { const s0 = EDIT.S0[s.id]; if (!s0 || JSON.stringify(s) !== JSON.stringify(s0)) out[s.id] = s; }); return out; }
+function saveDraft(){ try { LS.set(EDIT.draftKey, JSON.stringify({base_n: EDIT.base_n, objs: diffObjs(), cells_done: EDIT.cellsDone, events: EDIT.events, at: new Date().toISOString()})); } catch (e){} }
+
+/* ============================== result renderers ============================== */
+let RES = null;
+function refreshAll(){ if (!EDIT) return; RES = allResults(EDIT.J, EDIT.A, EDIT.S0, EDIT.S, EDIT.cellsDone);
+  if ($('#keyCard')) renderKey(); if ($('#srcChip')) $('#srcChip').textContent = srcLabel(); if ($('#cellBar')) renderCells(); if ($('#selCard')) renderSel(); if ($('#pvCv')) draw();
+  if ($('#dAnal') && $('#dAnal').open) renderAnal(); if ($('#dList')){ $('#listSum').textContent = `${Object.keys(EDIT.S).length}개 윤곽`; if ($('#dList').open) renderListBox(); }
+  if ($('#btnSave')){ $('#btnSave').disabled = !EDIT.dirty; $('#btnSave').textContent = EDIT.dirty ? `수정 저장 (${EDIT.events.length})` : '수정 저장'; } if (EDIT.T && $('#toolRow')){ renderTools(); renderTags(); } }
+const mainShort = M => M.state === 'one' ? `${fmt(M.main, 1)}°` : M.state === 'two' ? `${fmt(M.main, 1)}° (두 방향 비슷)` : M.state === 'few' ? '보류 (수 부족)' : '보류 (불분명)';
+function mainPhrase(M){ return M.state === 'one' ? `주방향 ${fmt(M.main, 1)}° · 일치 ${M.n_main} · 약 60° ${M.n_second} · 기타 ${M.n_other}` : M.state === 'two' ? `두 방향이 비슷하게 나타남 · ${fmt(M.main, 1)}° ${M.n_main}개 · ${fmt(M.second, 1)}° ${M.n_second}개` : MAIN_KO[M.state]; }
+function renderKey(){
+  const cur = EDIT.mode === 'cur', R = cur ? RES.current : RES.auto, A0 = RES.auto, cmp = cur && EDIT.cmp; const m = CUR.meta, v = m.latest_review;
+  const py = v && v.n === EDIT.base_n && v.schema === 2 ? (v.python_checked ? (v.python_same ? ' <span class="tag ok tiny" title="Colab 파이썬 재계산과 같음">검산 ✓</span>' : ' <span class="tag bad tiny">검산 다름</span>') : ' <span class="tag wait tiny" title="다음 Colab 실행 때 파이썬으로 다시 계산합니다">검산 전</span>') : '';
+  const val = (x, y, f) => `${f(x)}${cmp ? `<i>자동 ${f(y)}</i>` : ''}`;
+  $('#keyCard').innerHTML = `<div class="srcline">${esc(srcLabel())}${py}</div>
+    <div class="kgrid"><div><b>${val(R.n, A0.n, x => x)}</b><span>방향 수</span></div><div><b>${val(R.S3, A0.S3, x => fmt(x))}</b><span>S3</span></div><div><b>${val(R.S6, A0.S6, x => fmt(x))}</b><span>S6</span></div></div>
+    <p class="small" style="margin:8px 0 0">${esc(mainPhrase(R.main))}</p>
+    <div class="row" style="margin-top:10px"><button class="primary" id="startReview" style="flex:1">${EDIT.base_n ? '검토 이어서 하기' : '검토 시작'}</button>${cur ? `<button id="cmpAuto" class="${EDIT.cmp ? 'on' : ''}">자동 결과와 비교</button>` : ''}</div>
+    ${EDIT.base_n && v && v.n === EDIT.base_n ? `<div class="tiny muted" style="margin-top:6px">${v.n}판 · ${esc(v.who)} · ${esc(when(v.at))}</div>` : ''}`;
+}
+function renderCells(){
+  const C = EDIT.J.cells, cur = EDIT.curCell, done = EDIT.cellsDone, K = cellKeys(), nd = Object.keys(done).length;
+  const map = `<span class="cmap" style="grid-template-columns:repeat(${C.nx}, 14px)" title="칸 지도 (사진과 같은 배열). 초록 = 검토 완료, 파랑 테두리 = 지금 칸">${K.map(k => `<button class="cm ${done[k] ? 'done' : ''} ${k === cur ? 'cur' : ''}" data-cell="${k}" aria-label="${cellName(k)}"></button>`).join('')}</span>`;
+  $('#cellBar').innerHTML = `${map}<b class="small">${cur ? cellName(cur) : '–'}</b><span class="tiny muted">${nd}/${K.length} 완료</span><button id="cPrev">‹</button><button id="cNext">다음 칸 ›</button>
+    ${cur ? (done[cur] ? `<button id="cUndone" title="완료 표시를 취소합니다">완료 취소</button>` : `<button id="cDone" class="okb" title="이 칸의 누락까지 다 살펴봤을 때 누르세요. 표시하고 바로 저장합니다.">이 칸 검토 완료</button>`) : ''}`;
+}
+function renderAnal(){
+  const R = EDIT.mode === 'auto' ? RES.auto : RES.current, M = R.main, lab = EDIT.mode === 'auto' ? '자동 판독' : '수정 반영', c = RES.cells, d = R.dens || {};
+  const rows = [['방향 수', X => X.n], ['S3', X => fmt(X.S3)], ['S6', X => fmt(X.S6)], ['주방향', X => esc(mainShort(X.main))], ['한 변 중앙값', X => X.size.n ? `${fmtN(Math.round(X.size.side_median))} ${X.size.unit} (${X.size.n})` : '–'],
+    ['밀도 /µm² <span class="tag wait tiny">참고값</span>', X => X.dens && X.dens.per_um2 != null ? fmt(X.dens.per_um2, 3) : '–'], ['피복률 <span class="tag wait tiny">참고값</span>', X => X.dens && X.dens.coverage != null ? fmt(X.dens.coverage * 100, 1) + ' %' : '–']];
+  const G = dirGroups(M);
+  $('#analBody').innerHTML = `<h3 style="margin-top:4px">방향 분포 <span class="muted">· ${lab} ${R.n}개</span></h3>${dirLegend(G, M)}
+    <div class="grid2 dirgrid"><figure><figcaption>사진 위 방향 분포</figcaption><div class="dpwrap"><canvas id="dirPhoto" role="img" aria-label="방향군별로 색을 입힌 SEM 사진"></canvas></div></figure>
+      <figure><figcaption>방향각 히스토그램</figcaption>${dirHistSvg(G.items, M)}<p class="small" style="margin:6px 0 0">${esc(mainPhrase(M))}</p>
+        <details class="small"><summary class="muted">주방향 판정 기준</summary>${METHOD_DIR}<p class="muted" style="margin:4px 0 0">색 구분은 결정 하나하나를 주방향과 비교한 것입니다: 주방향 ±${RULE.tol_deg}° = 파랑, 주방향 + 60° ±${RULE.tol_deg}° = 주황, 나머지 = 회색 (결정 카드·결정 목록의 "주방향과"와 같은 기준). 위 문장의 두 번째 방향 결정 수는 그 방향군의 중심(${M.second != null ? fmt(M.second, 1) + '°' : '–'})으로 센 것이라 주황 개수와 조금 다를 수 있습니다.</p></details></figure></div>
+    <div class="grid2"><div><h3>크기 <span class="muted">· 떨어진 결정 ${R.size.n}개</span></h3>${histSvg(R.size.sides, R.size.unit)}<p class="small" style="margin:2px 0 0">${R.size.n ? `한 변 평균 ${fmtN(Math.round(R.size.side_mean))} · 중앙값 ${fmtN(Math.round(R.size.side_median))} ${R.size.unit}` : '대상 없음'}</p></div>
+      <div><h3>밀도 · 피복률 <span class="tag wait tiny">참고값</span></h3><p class="small" style="margin:6px 0 0">밀도 ${d.per_um2 != null ? fmt(d.per_um2, 3) + ' /µm²' : '–'} · 피복률 ${d.coverage != null ? fmt(d.coverage * 100, 1) + ' %' : '–'}</p>
+        <details class="small"><summary class="muted">계산법과 검증 범위</summary>${METHOD_DENS}</details></div></div>
+    <h3>계산 범위별 비교</h3><div class="tablewrap"><table class="small"><thead><tr><th></th><th class="num">최초 자동</th><th class="num">수정 반영</th><th class="num">검토 완료 영역 (${c.done.length}/${c.total}칸)</th></tr></thead>
+      <tbody>${rows.map(([k, f]) => `<tr><td>${k}</td><td class="num">${f(RES.auto)}</td><td class="num"><b>${f(RES.current)}</b></td><td class="num">${c.done.length ? f(RES.done) : '–'}</td></tr>`).join('')}</tbody></table></div>
+    <details class="small"><summary class="muted">계산 기준</summary>${METHOD_SCOPE}</details>`;
+  drawDirPhoto(G);
+}
+function renderListBox(){
+  if (!$('#otbl')) $('#listBody').innerHTML = `<div class="row" style="margin:8px 0"><input id="tq" type="search" placeholder="번호" style="width:90px"><select id="tf"><option value="">전체</option><option value="dir">방향 있음</option><option value="nodir">방향 없음</option><option value="edited">사람이 손댐</option><option value="unreviewed">미검토</option><option value="excluded">제외</option></select>
+      <span class="small muted" id="tInfo"></span><span style="flex:1"></span><button id="tCsv">CSV 저장</button></div>
+    <div class="tablewrap" style="max-height:420px"><table id="otbl" class="small"><thead><tr><th class="num">번호</th><th>유형</th><th>자동 판독</th><th class="num">방향°</th><th>주방향</th><th class="num">차이°</th><th class="num">한 변 nm</th><th>칸</th><th>검토</th></tr></thead><tbody></tbody></table></div>`;
+  renderTable();
+}
+function histSvg(sides, unit){
+  if (!sides || !sides.length) return '<p class="small muted">대상 없음</p>';
+  const mx = Math.max(...sides), nb = 12, w = mx / nb || 1, cnt = new Array(nb).fill(0); sides.forEach(s => { cnt[Math.min(nb - 1, Math.floor(s / w))]++; });
+  const H = 110, W = 640, bw = W / nb, cm = Math.max(...cnt);
+  return `<svg viewBox="0 0 ${W} ${H + 18}" width="100%" role="img" aria-label="한 변 길이 분포">${cnt.map((c, i) => `<rect x="${i * bw + 1}" y="${H - c / cm * H}" width="${bw - 2}" height="${c / cm * H}" rx="2" fill="#1f5fbf"><title>${fmt(i * w, 0)}–${fmt((i + 1) * w, 0)} ${unit}: ${c}개</title></rect>`).join('')}
+    <text x="0" y="${H + 14}" font-size="12" fill="#5b6577">0</text><text x="${W}" y="${H + 14}" font-size="12" fill="#5b6577" text-anchor="end">${fmt(mx, 0)} ${unit}</text></svg>`;
+}
+const GCOL = {main: '#2563eb', sixty: '#f97316', other: '#9aa3b2', all: '#16a34a'};
+function dirGroups(M){   // every direction in the scope shown, with its group (same rule as the decision card: classify)
+  const S = EDIT.mode === 'auto' ? EDIT.S0 : EDIT.S, A = EDIT.A, ok = M && ['one', 'two'].includes(M.state), items = [], nodir = [];
+  const g = t => { if (!ok) return 'all'; const c = classify(t, M).cls; return c === 'main' || c === 'sixty' ? c : 'other'; };
+  Object.values(S).forEach(s => { if (s.excluded) return; const t = thetaOf(s, A); if (t != null) items.push({s, t, g: g(t)}); else nodir.push(s);
+    (s.marks || []).forEach(m => { const tm = markDir(m); if (tm != null) items.push({s, m, t: tm, g: g(tm)}); }); });
+  const n = {main: 0, sixty: 0, other: 0, all: 0}; items.forEach(x => { n[x.g]++; }); return {items, nodir, n, ok};
+}
+function dirLegend(G, M){
+  const sw = (c, dash) => `<i class="lsw" style="${dash ? `border:1.5px dashed ${c}; background:none` : `background:${c}`}"></i>`;
+  const L = G.ok ? [[GCOL.main, `주방향 ${fmt(M.main, 1)}°`, G.n.main], [GCOL.sixty, `약 60° 방향군 (${fmt(mod(M.main + 60, 120), 1)}°)`, G.n.sixty], [GCOL.other, '기타 방향', G.n.other]]
+                 : [[GCOL.all, '방향 있음 (주방향 판단 보류라 방향군을 나누지 않음)', G.n.all]];
+  return `<div class="dlegend">${L.map(([c, t, k]) => `<span>${sw(c)}${esc(t)} <b>${k}개</b></span>`).join('')}<span class="muted">${sw('#9aa3b2', true)}방향 없음 ${G.nodir.length}개 (사진에만)</span></div>`;
+}
+function drawDirPhoto(G){
+  const cv = $('#dirPhoto'); if (!cv || !EDIT || !EDIT.img) return; G = G || dirGroups((EDIT.mode === 'auto' ? RES.auto : RES.current).main);
+  const [W, H] = EDIT.J.picture_size, box = cv.parentElement.getBoundingClientRect(), d = window.devicePixelRatio || 1; const cw = Math.max(160, box.width), ch = cw * H / W;
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.width = Math.round(cw * d); cv.height = Math.round(ch * d);
+  const c = cv.getContext('2d'), k = cw / W * d; c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(EDIT.img, 0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(0, 0, W, H); const lw = 1.3 * d / k;
+  const path = P => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
+  c.setLineDash([3 * d / k, 3 * d / k]); c.strokeStyle = 'rgba(100,110,125,.9)'; c.lineWidth = lw; G.nodir.forEach(s => { path(s.pts); c.stroke(); }); c.setLineDash([]);
+  ['other', 'all', 'sixty', 'main'].forEach(gk => G.items.filter(x => !x.m && x.g === gk).forEach(x => { path(x.s.pts); c.globalAlpha = .45; c.fillStyle = GCOL[gk]; c.fill(); c.globalAlpha = 1; c.strokeStyle = GCOL[gk]; c.lineWidth = lw; c.stroke(); }));
+  G.items.filter(x => x.m).forEach(x => { const v = x.m.v, r = 5 * d / k, a = x.t * Math.PI / 180; c.fillStyle = GCOL[x.g]; c.strokeStyle = '#fff'; c.lineWidth = lw;
+    c.beginPath(); c.arc(v[0], v[1], r, 0, 2 * Math.PI); c.fill(); c.stroke(); });
+}
+window.addEventListener('resize', () => { if ($('#dAnal') && $('#dAnal').open && $('#dirPhoto')) drawDirPhoto(); });
+function dirHistSvg(items, M){
+  const nb = 24, K = ['main', 'sixty', 'other', 'all'], cnt = Array.from({length: nb}, () => ({main: 0, sixty: 0, other: 0, all: 0}));
+  items.forEach(x => { cnt[Math.min(nb - 1, Math.floor(mod(x.t, 120) / 5))][x.g]++; }); const tot = cnt.map(b => K.reduce((a, k) => a + b[k], 0)), cm = Math.max(1, ...tot), H = 300, W = 640, bw = W / nb;
+  const NAME = {main: '주방향', sixty: '약 60°', other: '기타', all: '방향 있음'};
+  const bars = cnt.map((b, i) => { let y = H; return K.filter(k => b[k]).map(k => { const h = b[k] / cm * H; y -= h; return `<rect x="${i * bw + 1}" y="${y}" width="${bw - 2}" height="${h}" fill="${GCOL[k]}"><title>${i * 5}–${i * 5 + 5}°: ${NAME[k]} ${b[k]}개</title></rect>`; }).join(''); }).join('');
+  const mk = M && (M.state === 'one' || M.state === 'two') ? [[M.main, GCOL.main], [mod(M.main + 60, 120), GCOL.sixty]] : [];
+  return `<svg viewBox="0 -4 ${W} ${H + 24}" width="100%" role="img" aria-label="방향각 히스토그램">${bars}
+    ${mk.map(([x, c]) => `<line x1="${x / 120 * W}" x2="${x / 120 * W}" y1="-4" y2="${H}" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 3"/>`).join('')}
+    <line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#c6ccd6"/><text x="${W}" y="8" font-size="12" fill="#5b6577" text-anchor="end">가장 높은 막대 ${cm}개 · 5° 간격</text>
+    ${[0, 30, 60, 90, 120].map(x => `<text x="${x / 120 * W}" y="${H + 16}" font-size="12" fill="#5b6577" text-anchor="${x === 0 ? 'start' : x === 120 ? 'end' : 'middle'}">${x}°</text>`).join('')}</svg>`;
+}
+
+/* ============================== whole-photo review: viewer ============================== */
+const OP_KO = {keep: '확인 (그대로 유지)', vertex: '꼭짓점(방향) 지정', nodir: '방향 판독 어려움 표시', dir_ok: '방향 판독 어려움 해제', tag: '유형 변경', u_edge: '경계 확실성 변경', u_dir: '방향 확실성 변경',
+  redraw: '윤곽 다시 그림', exclude: '제외', restore: '복구', split: '분리', merge: '병합', add: '누락 추가', mark: '덩어리 안 방향 표시', unmark: '덩어리 안 방향 표시 지움', 'cell-done': '칸 완료', cut: '잘림 표시 변경', delete: '그린 윤곽 지움', 'cell-undone': '칸 완료 취소'};
+const viewS = () => EDIT.mode === 'auto' ? EDIT.S0 : EDIT.S;
+function isChanged(s){ const s0 = EDIT.S0[s.id]; if (!s0) return true; const a = Object.assign({}, s, {confirm: 0, who: 0, at: 0}), b = Object.assign({}, s0, {confirm: 0, who: 0, at: 0}); return JSON.stringify(a) !== JSON.stringify(b); }
+function colorOf(s){ if (s.excluded) return '#94a3b8'; if (s.origin !== 'auto') return '#f472b6'; if (EDIT.mode === 'cur' && isChanged(s)) return '#38bdf8'; return thetaOf(s, EDIT.A) != null ? '#22c55e' : '#facc15'; }
+function sizeCanvas(){ const cv = $('#pvCv'); if (!cv) return; const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); }
+function fitView(){ const cv = $('#pvCv'); if (!cv || !EDIT) return; sizeCanvas(); const r = cv.getBoundingClientRect(), [W, H] = EDIT.J.picture_size; const s = Math.min(r.width / W, r.height / H);
+  EDIT.view = {s, ox: (r.width - W * s) / 2, oy: (r.height - H * s) / 2, fit: s}; draw(); }
+function zoomAt(f, sx, sy){ const V = EDIT.view; const ns = Math.max(V.fit * 0.8, Math.min(V.fit * 40, V.s * f)); V.ox = sx - (sx - V.ox) * ns / V.s; V.oy = sy - (sy - V.oy) * ns / V.s; V.s = ns; draw(); }
+function showRect(x, y, w, h, pad){ const cv = $('#pvCv'), r = cv.getBoundingClientRect(), V = EDIT.view; pad = pad == null ? 30 : pad;
+  const s = Math.min((r.width - 2 * pad) / w, (r.height - 2 * pad) / h); V.s = Math.max(V.fit, Math.min(V.fit * 40, s)); V.ox = r.width / 2 - (x + w / 2) * V.s; V.oy = r.height / 2 - (y + h / 2) * V.s; clampView(); draw(); }
+function clampView(){ const cv = $('#pvCv'), r = cv.getBoundingClientRect(), V = EDIT.view, [W, H] = EDIT.J.picture_size;
+  V.ox = W * V.s > r.width ? Math.min(0, Math.max(r.width - W * V.s, V.ox)) : (r.width - W * V.s) / 2; V.oy = H * V.s > r.height ? Math.min(0, Math.max(r.height - H * V.s, V.oy)) : (r.height - H * V.s) / 2; }
+function centerOn(s){         // pan only when the outline is not fully in view; never leave empty space around the picture
+  const b = bbox(s.pts), V = EDIT.view, cv = $('#pvCv'); if (!cv) return; const r = cv.getBoundingClientRect(), m = 24;
+  const inView = b[0] * V.s + V.ox > m && b[2] * V.s + V.ox < r.width - m && b[1] * V.s + V.oy > m && b[3] * V.s + V.oy < r.height - m;
+  if (V.s < V.fit * 1.6){ V.s = Math.min(V.fit * 2.2, V.fit * 40); } else if (inView){ draw(); return; }
+  V.ox = r.width / 2 - (b[0] + b[2]) / 2 * V.s; V.oy = r.height / 2 - (b[1] + b[3]) / 2 * V.s; clampView(); draw(); }
+const scr2img = (sx, sy) => [(sx - EDIT.view.ox) / EDIT.view.s, (sy - EDIT.view.oy) / EDIT.view.s];
+function arrow(ctx, x0, y0, x1, y1, col, lw){ const a = Math.atan2(y1 - y0, x1 - x0), h = lw * 4.2; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - h * Math.cos(a - 0.45), y1 - h * Math.sin(a - 0.45)); ctx.lineTo(x1 - h * Math.cos(a + 0.45), y1 - h * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill(); }
+function polyPath(ctx, pts){ ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
+function drawObjects(ctx, S, k, opts){        // k = screen px per image px (for line widths)
+  const A = EDIT.A, lw = 1.6 / k; const showOut = opts.out, showArr = opts.arr, showNum = opts.num;
+  Object.values(S).forEach(s => {
+    if (s.excluded && !opts.exc && s.id !== EDIT.sel) return; if (opts.only && s.id !== opts.only) return;
+    const col = colorOf(s);
+    if (showOut){ ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(s.excluded ? [2 / k, 3 / k] : (thetaOf(s, A) == null && s.origin === 'auto' && !isChanged(s)) || s.tag === 'clump' || s.nodir ? [5 / k, 4 / k] : []); polyPath(ctx, s.pts); ctx.stroke(); }
+    if (showArr && !s.excluded){ const t = thetaOf(s, A);
+      if (t != null){ const [cx, cy] = centreOf(s, A); const L = Math.max(7 / k, 0.4 * Math.sqrt(areaOf(s, A))); const a = t * Math.PI / 180; arrow(ctx, cx, cy, cx + L * Math.cos(a), cy - L * Math.sin(a), '#ffffff', 1.4 / k); }
+      (s.marks || []).forEach(m => { const t2 = markDir(m) * Math.PI / 180, L = 12 / k; arrow(ctx, m.v[0] - L * Math.cos(t2), m.v[1] + L * Math.sin(t2), m.v[0], m.v[1], '#fde047', 1.4 / k); }); }
+    if (showNum){ const [cx, cy] = centreOf(s, A); ctx.font = `${11 / k}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3 / k; ctx.strokeStyle = '#000c'; ctx.setLineDash([]); ctx.strokeText(String(s.num), cx, cy); ctx.fillStyle = '#fff'; ctx.fillText(String(s.num), cx, cy); }
+  });
+}
+function draw(){
+  const cv = $('#pvCv'); if (!cv || !EDIT) return; const ctx = cv.getContext('2d'), d = window.devicePixelRatio || 1, V = EDIT.view;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0e1013'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(d * V.s, 0, 0, d * V.s, d * V.ox, d * V.oy); ctx.imageSmoothingEnabled = V.s < 2; ctx.drawImage(isReview() && EDIT.T ? filteredImg() : EDIT.img, 0, 0, EDIT.J.picture_size[0], EDIT.J.picture_size[1]);
+  const C = EDIT.J.cells, k = V.s;
+  if (EDIT.tab === 'edit' && EDIT.opt.grid){
+    for (let r = 0; r < C.ny; r++) for (let c = 0; c < C.nx; c++){ const key = `r${r}c${c}`; if (EDIT.cellsDone[key]){ ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3 / k; ctx.setLineDash([]); ctx.strokeRect(c * C.w + 2 / k, r * C.h + 2 / k, C.w - 4 / k, C.h - 4 / k); } }
+    ctx.strokeStyle = 'rgba(250,204,21,.55)'; ctx.lineWidth = 1 / k; ctx.setLineDash([6 / k, 5 / k]);
+    for (let c = 1; c < C.nx; c++){ ctx.beginPath(); ctx.moveTo(c * C.w, 0); ctx.lineTo(c * C.w, C.ny * C.h); ctx.stroke(); }
+    for (let r = 1; r < C.ny; r++){ ctx.beginPath(); ctx.moveTo(0, r * C.h); ctx.lineTo(C.nx * C.w, r * C.h); ctx.stroke(); }
+    if (EDIT.curCell){ const R = cellRect(EDIT.curCell, C); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2 / k; ctx.setLineDash([]); ctx.strokeRect(R[0], R[1], R[2], R[3]); }
+    ctx.font = `${12 / k}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    for (let r = 0; r < C.ny; r++) for (let c = 0; c < C.nx; c++){ const key = `r${r}c${c}`; ctx.fillStyle = EDIT.cellsDone[key] ? '#4ade80' : 'rgba(250,204,21,.85)'; ctx.fillText(String(r * C.nx + c + 1) + (EDIT.cellsDone[key] ? ' ✓' : ''), c * C.w + 4 / k, r * C.h + 4 / k); }
+  }
+  drawObjects(ctx, viewS(), k, {out: EDIT.tab === 'res' ? true : EDIT.opt.out, arr: EDIT.opt.arr, num: EDIT.opt.num, exc: EDIT.opt.exc});
+  const sel = EDIT.sel && viewS()[EDIT.sel];
+  const T = EDIT.T;
+  if (sel && T && T.redraw === sel.id && isReview()){ ctx.setLineDash([5 / k, 4 / k]); ctx.lineWidth = 1.6 / k; ctx.strokeStyle = '#fff'; polyPath(ctx, sel.pts); ctx.stroke(); ctx.setLineDash([]); }
+  else if (sel){ ctx.setLineDash([]); ctx.lineWidth = 4.5 / k; ctx.strokeStyle = '#000a'; polyPath(ctx, sel.pts); ctx.stroke(); ctx.lineWidth = 2.4 / k; ctx.strokeStyle = '#fff'; polyPath(ctx, sel.pts); ctx.stroke(); }
+  if (T && isReview()){
+    [T.dirSel, T.cSel].forEach(id => { const s = id && EDIT.S[id]; if (s){ ctx.setLineDash([3 / k, 3 / k]); ctx.lineWidth = 2 / k; ctx.strokeStyle = '#facc15'; polyPath(ctx, s.pts); ctx.stroke(); ctx.setLineDash([]); } });
+    if (T.draft && T.draft.length){ ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.2 / k; ctx.setLineDash([]); ctx.beginPath(); T.draft.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+      if (T.mode === 'click'){ ctx.fillStyle = '#fff'; T.draft.forEach(p => ctx.fillRect(p[0] - 3 / k, p[1] - 3 / k, 6 / k, 6 / k)); } }
+    if (T.mode === 'cdir' && T.cdraft.length){ ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2 / k; ctx.beginPath(); T.cdraft.forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
+      T.cdraft.forEach((q, j) => { ctx.fillStyle = j ? '#fff' : '#facc15'; ctx.beginPath(); ctx.arc(q[0], q[1], 4 / k, 0, 6.3); ctx.fill(); }); } }
+  const R = EDIT.mode === 'auto' ? RES && RES.auto : RES && RES.current;
+  $('#pvHud').textContent = `${fmt(V.s / V.fit, 1)}×`; drawLoupe(); drawRaw();
+}
+function pick(x, y){
+  const S = viewS(), exc = EDIT.opt.exc; let best = null, ba = 1e18;
+  Object.values(S).forEach(s => { if (s.excluded && !exc) return; const b = bbox(s.pts); if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return; if (pip(x, y, s.pts)){ const a = areaOf(s, EDIT.A); if (a < ba){ ba = a; best = s.id; } } });
+  if (best) return best; let bd = 12 / EDIT.view.s;
+  Object.values(S).forEach(s => { if (s.excluded && !exc) return; const [cx, cy] = centreOf(s, EDIT.A); const d = Math.hypot(cx - x, cy - y); if (d < bd){ bd = d; best = s.id; } });
+  return best;
+}
+/* ---- editing tools: the same tools, names and keys as the earlier review page (WS₂ 윤곽 정답지, labeler v11) ----
+   modes: free = 따라 그리기 (drag along the edge), click = 점 찍기 (tap corners, then 닫기 ✓), sel = 선택 (tap an outline: tag chips, flags, 지우기),
+   dir = 꼭짓점(방향) (tap inside a crystal, then tap its vertex), cdir = 덩어리 방향 (tap inside a clump, then vertex / one side / other side).
+   One pointer draws; two fingers pinch-zoom and pan; with 펜으로만 fingers never draw. Space / middle / right button drags the picture.
+   In 선택·꼭짓점·덩어리 방향 a mouse drag also moves the picture (a tap is a tap). */
+const TOOL_TAGS = [{k: 'iso', n: '떨어진'}, {k: 'touch', n: '붙은 (경계 보임)'}, {k: 'round', n: '꼭짓점 둥근'}, {k: 'clump', n: '덩어리'}];
+const TOOL_FLAGS = [{k: 'u', n: '경계 불확실'}, {k: 'cut', n: '잘림'}];
+const MODE_KO = {free: '따라 그리기', click: '점 찍기', sel: '선택', dir: '꼭짓점(방향)', cdir: '덩어리 방향'};
+function toolState(){ if (!EDIT.T){ let pen = false, sp = false; try { pen = LS.get('ws2sem.penonly') === '1'; sp = LS.get('ws2sem.split') === '1'; } catch (e){}
+  EDIT.T = {mode: 'sel', tag: 'iso', pend: {u: false, cut: false}, draft: null, drawId: null, lastPt: null, hover: null, dirSel: null, cSel: null, cdraft: [], redraw: null, penOnly: pen, split: sp, space: false, br: 0, ct: 100}; }
+  return EDIT.T; }
+const isReview = () => EDIT && EDIT.ui === 'review';
+function filteredImg(){            // review only: 1 % contrast stretch + brightness / contrast sliders, as on the earlier page
+  const T = EDIT.T, key = T.br + ':' + T.ct; if (EDIT.fimg && EDIT.fimg.key === key) return EDIT.fimg.c;
+  const im = EDIT.img, c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data, hist = new Uint32Array(256);
+  for (let i = 0; i < a.length; i += 4) hist[a[i]]++; const n = a.length / 4; let lo = 0, hi = 255, acc = 0;
+  for (let v = 0; v < 256; v++){ acc += hist[v]; if (acc >= n * 0.01){ lo = v; break; } } acc = 0; for (let v = 255; v >= 0; v--){ acc += hist[v]; if (acc >= n * 0.01){ hi = v; break; } }
+  const g = 255 / Math.max(1, hi - lo), ct = T.ct / 100, br = T.br;
+  for (let i = 0; i < a.length; i += 4){ let v = ((a[i] - lo) * g - 128) * ct + 128 + br; v = v < 0 ? 0 : v > 255 ? 255 : v; a[i] = a[i + 1] = a[i + 2] = v; }
+  x.putImageData(d, 0, 0); EDIT.fimg = {key, c}; return c; }
+function simplifyLoop(pts, eps){ if (pts.length < 4) return pts; let k = 0, dm = -1;
+  pts.forEach(([x, y], i) => { const d = Math.hypot(x - pts[0][0], y - pts[0][1]); if (d > dm){ dm = d; k = i; } });
+  const a = rdp(pts.slice(0, k + 1), eps), b = rdp(pts.slice(k).concat([pts[0]]), eps); return a.slice(0, -1).concat(b.slice(0, -1)); }
+function cdirGeom(d){ const ua = [d.a[0] - d.v[0], d.a[1] - d.v[1]], ub = [d.b[0] - d.v[0], d.b[1] - d.v[1]], la = Math.hypot(...ua) || 1, lb = Math.hypot(...ub) || 1;
+  const side = Math.acos(Math.max(-1, Math.min(1, (ua[0] * ub[0] + ua[1] * ub[1]) / (la * lb)))) * 180 / Math.PI; return {side, la, lb}; }
+
+function setMode(m){ const T = toolState(); if (!['free', 'click'].includes(m)) T.redraw = null; T.mode = m; T.draft = null; T.lastPt = null; T.dirSel = null; T.cSel = null; T.cdraft = []; renderTools(); renderTags(); draw(); }
+function renderTools(){
+  const T = EDIT && EDIT.T; if (!T || !$('#toolRow')) return; const s = EDIT.sel && EDIT.S[EDIT.sel];
+  document.querySelectorAll('#toolRow [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === T.mode));
+  $('#closepoly').hidden = !(T.mode === 'click' && T.draft && T.draft.length >= 3);
+  $('#delsel').hidden = !(T.mode === 'sel' && s && !s.excluded);
+  const rb = $('#redrawBtn'); if (rb){ rb.hidden = !((T.mode === 'sel' && s && !s.excluded) || T.redraw); rb.textContent = T.redraw ? '다시 그리기 취소' : '다시 그리기'; rb.setAttribute('aria-pressed', !!T.redraw); }
+  $('#cdirnext').hidden = !(T.mode === 'cdir' && T.cSel);
+  $('#nodirBtn').hidden = !((T.mode === 'dir' && T.dirSel) || (T.mode === 'sel' && s && !s.excluded && SINGLE.has(s.tag)));
+  if (s && T.mode === 'sel') $('#nodirBtn').textContent = s.nodir ? '방향 판독 어려움 해제' : '방향 판독 어려움'; else $('#nodirBtn').textContent = '방향 판독 어려움';
+  $('#penonly').setAttribute('aria-pressed', T.penOnly); $('#splitBtn').setAttribute('aria-pressed', T.split);
+  if ($('#tUndo')) $('#tUndo').disabled = !(EDIT.undo.length || T.draft || T.cdraft.length);
+  modeHud(); }
+function renderTags(){
+  const T = EDIT && EDIT.T, box = $('#tagRow'); if (!T || !box) return; const s = (T.mode === 'sel' || T.redraw) && EDIT.sel && EDIT.S[EDIT.sel] && !EDIT.S[EDIT.sel].excluded ? EDIT.S[EDIT.sel] : null;
+  box.innerHTML = TOOL_TAGS.map((t, i) => `<button class="chip" data-tag="${t.k}" aria-pressed="${s ? s.tag === t.k : T.tag === t.k}" title="${i + 1}">${t.n}</button>`).join('') + '<span class="sep"></span>' +
+    TOOL_FLAGS.map(f => `<button class="chip flag" data-flag="${f.k}" aria-pressed="${s ? !!(f.k === 'u' ? s.u_edge : s.cut) : T.pend[f.k]}" title="${f.k === 'u' ? 'U' : 'X'}">${f.n}</button>`).join(''); }
+function modeHud(){ const T = EDIT.T, el = $('#pvMode'); if (!el) return; if (!isReview()){ el.hidden = true; return; } el.hidden = false;
+  const fl = TOOL_FLAGS.filter(f => T.pend[f.k]).map(f => f.n).join('·'); const tg = (TOOL_TAGS.find(t => t.k === T.tag) || TOOL_TAGS[0]).n;
+  const m = T.mode === 'cdir' ? '덩어리 방향' + (!T.cSel ? ' · 덩어리 안을 탭' : ' · 다음: ' + ['① 꼭짓점', '② 한쪽 변 위', '③ 다른 쪽 변 위'][T.cdraft.length]) :
+    T.mode === 'dir' ? '꼭짓점(방향)' + (T.dirSel ? ' · 꼭짓점을 탭' : ' · 결정 안을 탭') : MODE_KO[T.mode];
+  const rs = T.redraw && EDIT.S[T.redraw];
+  el.textContent = rs ? `다시 그리기 #${rs.num} · ${MODE_KO[T.mode]}로 새 윤곽을 그리세요 · Esc 취소` + (T.penOnly ? ' · 펜으로만' : '') : (T.space ? '이동' : m) + (['free', 'click'].includes(T.mode) ? ' · ' + tg + (fl ? ' + ' + fl : '') : '') + (T.penOnly ? ' · 펜으로만' : ''); }
+function setTag(k){ const T = toolState(); if (!T.redraw) T.tag = k; const s = (T.mode === 'sel' || T.redraw) && EDIT.sel && EDIT.S[EDIT.sel];
+  if (s && !s.excluded && s.tag !== k) mutate('tag', [s.id], () => { s.tag = k; s.confirm = 'edited'; }); renderTags(); modeHud(); }
+function setFlag(k){ const T = toolState(), s = (T.mode === 'sel' || T.redraw) && EDIT.sel && EDIT.S[EDIT.sel];
+  if (s && !s.excluded){ if (k === 'u') mutate('u_edge', [s.id], () => { s.u_edge = !s.u_edge; s.confirm = 'edited'; }); else mutate('cut', [s.id], () => { s.cut = !s.cut; s.confirm = 'edited'; }); renderTags(); return; }
+  if (T.mode === 'dir' || T.mode === 'cdir') return toast('그리기 또는 선택에서 쓰는 표시입니다');
+  T.pend[k] = !T.pend[k]; renderTags(); modeHud(); if (T.pend[k]) toast(TOOL_FLAGS.find(f => f.k === k).n + ' — 다음에 그리는 윤곽 하나에 붙습니다'); }
+function delSel(){ const T = toolState(), s = EDIT.sel && EDIT.S[EDIT.sel]; if (T.mode !== 'sel' || !s || s.excluded) return;
+  if (!EDIT.S0[s.id]){ const n = s.num; mutate('delete', [s.id], () => { delete EDIT.S[s.id]; }); EDIT.sel = null; toast(`#${n}을 지웠습니다`); }
+  else { const sh = overlapShare(s), dup = sh >= 0.5; mutate('exclude', [s.id], () => { s.excluded = {reason: dup ? 'duplicate' : 'other', by: 'person'}; s.confirm = 'edited'; });
+    EDIT.sel = null; toast(dup ? `#${s.num}을 지웠습니다 (다른 윤곽과 ${Math.round(sh * 100)} % 겹쳐 "중복"으로 기록)` : `#${s.num}을 지웠습니다. 기록에는 남고 결과에서는 빠집니다.`); }
+  renderTools(); renderTags(); renderSel(); draw(); }
+function startRedraw(){          // 다시 그리기: the chosen outline keeps its number and history; only its shape is replaced by what is drawn next
+  const T = toolState(); if (T.redraw){ T.redraw = null; setMode('sel'); return; }
+  const s = T.mode === 'sel' && EDIT.sel && EDIT.S[EDIT.sel]; if (!s) return toast('먼저 선택에서 다시 그릴 윤곽을 누르세요'); if (s.excluded) return toast('지운 윤곽입니다. 되살린 뒤 다시 그릴 수 있습니다.');
+  T.redraw = s.id; setMode('free'); toast(`#${s.num} 다시 그리기 — 실제 경계를 따라 새로 그리세요. 점선이 이전 윤곽입니다. (점 찍기로 바꿔도 됩니다)`, 5000); }
+function nodirToggle(){ const T = toolState(), id = T.mode === 'dir' ? T.dirSel : EDIT.sel, s = id && EDIT.S[id]; if (!s || s.excluded) return;
+  if (!SINGLE.has(s.tag)) return toast('단일 결정(떨어진·붙은·둥근)에만 씁니다');
+  const on = T.mode === 'sel' ? !s.nodir : true; mutate(on ? 'nodir' : 'dir_ok', [s.id], () => { s.nodir = on; if (on){ s.v = null; s.v_src = null; } s.confirm = on ? 'hard' : 'edited'; });
+  if (T.mode === 'dir') T.dirSel = null; toast(on ? '방향 판독 어려움으로 표시' : '방향 판독 어려움 해제'); renderTools(); }
+function undoAny(){ const T = EDIT && EDIT.T; if (!T) return undo();
+  if (T.draft){ if (T.mode === 'click' && T.draft.length > 1) T.draft.pop(); else { T.draft = null; T.lastPt = null; } renderTools(); draw(); return; }
+  if (T.mode === 'cdir' && T.cdraft.length){ T.cdraft.pop(); renderTools(); draw(); return; }
+  if (!EDIT.undo.length) return toast('되돌릴 것이 없습니다'); undo(); renderTools(); renderTags(); }
+function escTool(){ const T = EDIT.T; if (T && T.redraw && isReview()){ T.redraw = null; setMode('sel'); renderSel(); return; } if (T){ T.draft = null; T.lastPt = null; T.cdraft = []; T.dirSel = null; T.cSel = null; } EDIT.sel = null; renderTools(); renderTags(); renderSel(); draw(); }
+function closePoly(){ const T = EDIT.T; if (!T || !T.draft) return; const pts = T.draft; T.draft = null; T.lastPt = null; commitPoly(pts); renderTools(); }
+function commitPoly(pts){
+  const T = EDIT.T; pts = pts.map(([x, y]) => [r2(x), r2(y)]);
+  if (pts.length < 3 || polyAC(pts)[0] < 12){ toast('너무 작아서 저장하지 않았습니다'); draw(); return; }
+  const [W, H] = EDIT.J.picture_size, e = 1.5, auto = !T.pend.cut && pts.some(([x, y]) => x <= e || y <= e || x >= W - e || y >= H - e);
+  const rs = T.redraw && EDIT.S[T.redraw];
+  if (rs && !rs.excluded){          // replace the shape of the chosen outline; the old direction belonged to the old shape, so it is asked again
+    const single = SINGLE.has(rs.tag);
+    mutate('redraw', [rs.id], () => { rs.pts = pts; rs.redrawn = true; if (auto) rs.cut = true; rs.v = null; rs.v_src = null; rs.nodir = false; rs.confirm = 'edited'; });
+    T.redraw = null; EDIT.sel = rs.id; T.draft = null; T.lastPt = null; T.cdraft = []; T.cSel = null;
+    if (single){ T.mode = 'dir'; T.dirSel = rs.id; } else { T.mode = 'sel'; T.dirSel = null; }
+    renderTools(); renderTags(); renderSel(); markRow(); draw();
+    toast(single ? `#${rs.num} 윤곽을 바꿨습니다 — 꼭짓점 하나를 탭해 방향을 찍으세요` : `#${rs.num} 윤곽을 바꿨습니다`, 5000); return; }
+  T.redraw = null;
+  let id; mutate('add', [], () => { const s = newState(pts, 'person', [], T.tag); s.u_edge = !!T.pend.u; s.cut = !!(T.pend.cut || auto); EDIT.S[s.id] = s; id = s.id; return [s.id]; });
+  T.pend = {u: false, cut: false}; EDIT.sel = id; renderTags(); renderSel(); markRow(); draw();
+  toast(auto ? `#${id} 추가 — 사진 끝에 닿아 "잘림"으로 표시했습니다 (아니면 선택 후 잘림을 끄세요)` : SINGLE.has(T.tag) ? `#${id} 추가 — 꼭짓점(방향)으로 방향을 찍으세요` : `#${id} 추가`, 4000); }
+function onTap(x, y){
+  const T = toolState();
+  if (isReview() && T.redraw && T.mode === 'free') return toast('끌어서 새 윤곽을 그리세요 (그만두려면 Esc)');
+  if (!isReview() || T.mode === 'sel' || T.mode === 'free'){ EDIT.sel = pick(x, y); renderTools(); renderTags(); renderSel(); markRow(); draw(); return; }
+  if (T.mode === 'click'){ if (!T.draft) T.draft = [];
+    if (T.draft.length >= 3){ const f = T.draft[0]; if (Math.hypot((f[0] - x) * EDIT.view.s, (f[1] - y) * EDIT.view.s) < 9) return closePoly(); }
+    T.draft.push([x, y]); T.lastPt = [x, y]; renderTools(); draw(); return; }
+  if (T.mode === 'dir'){
+    if (!T.dirSel){ const id = pick(x, y), s = id && EDIT.S[id];
+      if (!s) return toast('결정 안을 먼저 탭하세요'); if (s.excluded) return toast('지운 윤곽입니다');
+      EDIT.sel = id; renderSel();
+      if (s.tag === 'clump'){ T.mode = 'cdir'; T.cSel = id; T.cdraft = []; toast('덩어리는 "덩어리 방향"으로 표시합니다 — ① 꼭짓점을 탭하세요'); renderTools(); draw(); return; }
+      T.dirSel = id; toast('꼭짓점 하나를 탭하거나, 애매하면 "방향 판독 어려움"'); renderTools(); draw(); return; }
+    const s = EDIT.S[T.dirSel]; T.dirSel = null; mutate('vertex', [s.id], () => { s.v = [r2(x), r2(y)]; s.v_src = 'person'; s.nodir = false; s.confirm = 'edited'; }); renderTools(); return; }
+  if (T.mode === 'cdir'){
+    if (!T.cSel){ const id = pick(x, y), s = id && EDIT.S[id];
+      if (!s || s.excluded || s.tag !== 'clump') return toast(!s ? '덩어리 윤곽 안을 먼저 탭하세요' : '덩어리로 표시한 윤곽만 됩니다 (선택에서 유형을 덩어리로 바꿀 수 있음)');
+      T.cSel = id; T.cdraft = []; EDIT.sel = id; renderSel(); toast('① 꼭짓점을 탭하세요'); renderTools(); draw(); return; }
+    T.cdraft.push([r2(x), r2(y)]);
+    if (T.cdraft.length < 3){ toast(T.cdraft.length === 1 ? '② 그 꼭짓점에서 이어지는 한쪽 변 위의 한 점' : '③ 다른 쪽 변 위의 한 점'); renderTools(); draw(); return; }
+    const [v, a, b] = T.cdraft, d = {v, a, b}, g = cdirGeom(d); T.cdraft = [];
+    if (Math.min(g.la, g.lb) * EDIT.view.s < 6){ toast('세 점이 너무 가깝습니다 — 변 위의 점을 꼭짓점에서 조금 떨어뜨려 다시'); draw(); return; }
+    const s = EDIT.S[T.cSel]; mutate('mark', [s.id], () => { s.marks = (s.marks || []).concat([d]); s.confirm = 'edited'; });
+    toast(g.side < 30 || g.side > 100 ? `저장 — 두 변 사이 ${Math.round(g.side)}°: 삼각형(60°)과 많이 다릅니다. 틀렸으면 되돌리기` : `방향 저장 (두 변 사이 ${Math.round(g.side)}°) — 다음 꼭짓점 또는 "덩어리 바꾸기"`, 4000);
+    renderTools(); return; }
+}
+function drawLoupe(){
+  const lp = $('#pvLoupe'), T = EDIT && EDIT.T; if (!lp) return; if (!T || !T.lastPt || !(T.draft && T.draft.length)){ lp.style.display = 'none'; return; }
+  const [ix, iy] = T.lastPt, half = Math.max(8, 36 / Math.sqrt(EDIT.view.s)), src = filteredImg(), lc = lp.getContext('2d'), z = lp.width / (2 * half);
+  lp.style.display = 'block'; lc.imageSmoothingEnabled = false; lc.fillStyle = '#000'; lc.fillRect(0, 0, lp.width, lp.height);
+  lc.drawImage(src, ix - half, iy - half, 2 * half, 2 * half, 0, 0, lp.width, lp.height);
+  lc.strokeStyle = '#f472b6'; lc.lineWidth = 3; lc.beginPath(); T.draft.forEach(([x, y], j) => { const sx = (x - ix + half) * z, sy = (y - iy + half) * z; j ? lc.lineTo(sx, sy) : lc.moveTo(sx, sy); }); lc.stroke();
+  lc.strokeStyle = '#fff'; lc.lineWidth = 1.5; lc.beginPath(); lc.moveTo(lp.width / 2 - 12, lp.height / 2); lc.lineTo(lp.width / 2 + 12, lp.height / 2); lc.moveTo(lp.width / 2, lp.height / 2 - 12); lc.lineTo(lp.width / 2, lp.height / 2 + 12); lc.stroke();
+  const cv = $('#pvCv'), sx = ix * EDIT.view.s + EDIT.view.ox, left = sx > cv.clientWidth / 2;          // loupe on the side away from the hand
+  lp.style.left = left ? '10px' : 'auto'; lp.style.right = left ? 'auto' : (T.split && $('#pv').classList.contains('split-h') ? 'calc(50% + 10px)' : '10px'); }
+function drawRaw(){       // 원본 나란히: same view, no stretch, no outlines; red cross = pen / mouse position
+  const cv2 = $('#pvCv2'), T = EDIT && EDIT.T; if (!cv2 || !T || !T.split || !isReview()) return; const d = window.devicePixelRatio || 1, r = cv2.getBoundingClientRect(), V = EDIT.view;
+  cv2.width = Math.max(1, Math.round(r.width * d)); cv2.height = Math.max(1, Math.round(r.height * d)); const c = cv2.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, cv2.width, cv2.height);
+  c.setTransform(d * V.s, 0, 0, d * V.s, d * V.ox, d * V.oy); c.imageSmoothingEnabled = V.s < 2; c.drawImage(EDIT.img, 0, 0, EDIT.J.picture_size[0], EDIT.J.picture_size[1]);
+  const q = T.lastPt || T.hover || (T.cdraft.length ? T.cdraft[T.cdraft.length - 1] : null);
+  if (q){ c.setTransform(d, 0, 0, d, 0, 0); const sx = q[0] * V.s + V.ox, sy = q[1] * V.s + V.oy; c.strokeStyle = '#ff4d4d'; c.lineWidth = 1.5; c.beginPath();
+    c.moveTo(sx - 14, sy); c.lineTo(sx - 4, sy); c.moveTo(sx + 4, sy); c.lineTo(sx + 14, sy); c.moveTo(sx, sy - 14); c.lineTo(sx, sy - 4); c.moveTo(sx, sy + 4); c.lineTo(sx, sy + 14); c.stroke(); } }
+function setSplit(on){ const T = toolState(); T.split = on; try { LS.set('ws2sem.split', on ? '1' : ''); } catch (e){} applySplit(); renderTools(); }
+function applySplit(){ const pv = $('#pv'); if (!pv) return; pv.classList.remove('split-h', 'split-v'); const on = isReview() && EDIT.T && EDIT.T.split;
+  if (on) pv.classList.add(pv.clientWidth >= pv.clientHeight ? 'split-h' : 'split-v'); $('#pvRawTag').hidden = !on; requestAnimationFrame(() => { sizeCanvas(); const V = EDIT.view, cv = $('#pvCv'), r = cv.getBoundingClientRect(), [W, H] = EDIT.J.picture_size; V.fit = Math.min(r.width / W, r.height / H); draw(); }); }
+
+function wireViewer(){
+  const cv = $('#pvCv'), ptrs = new Map(); let gesture = null, pan = null, tap = null;
+  const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const ro = new ResizeObserver(() => { if (!cv.isConnected){ ro.disconnect(); return; } if (!EDIT) return; const V = EDIT.view, old = V.fit; sizeCanvas(); const r = cv.getBoundingClientRect(), [W, H] = EDIT.J.picture_size; V.fit = Math.min(r.width / W, r.height / H); if (!old) fitView(); else draw(); }); ro.observe(cv);
+  cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), x, y); }, {passive: false});
+  cv.addEventListener('pointerdown', e => {
+    if (!EDIT) return; e.preventDefault(); const T = toolState(), rev = isReview();
+    if (rev && e.pointerType === 'pen' && !T.penOnly){ T.penOnly = true; try { LS.set('ws2sem.penonly', '1'); } catch (_){} renderTools(); toast('펜이 감지되어 "펜으로만"을 켰습니다'); }
+    try { cv.setPointerCapture(e.pointerId); } catch (_){}
+    const p = local(e); ptrs.set(e.pointerId, {xy: p, type: e.pointerType});
+    const touches = [...ptrs.values()].filter(q => q.type === 'touch');
+    if (touches.length >= 2){
+      if (T.drawId != null && ptrs.get(T.drawId) && ptrs.get(T.drawId).type === 'touch'){ if (T.mode === 'free') T.draft = null; T.drawId = null; }
+      pan = null; tap = null; const [a, c] = touches.slice(0, 2).map(q => q.xy);
+      gesture = {d: Math.hypot(a[0] - c[0], a[1] - c[1]) || 1, m: [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], v: Object.assign({}, EDIT.view)}; T.lastPt = null; draw(); return; }
+    if (T.space || e.button === 1 || e.button === 2 || (rev && T.penOnly && e.pointerType === 'touch')){ pan = {id: e.pointerId, x: p[0], y: p[1], ox: EDIT.view.ox, oy: EDIT.view.oy}; return; }
+    if (T.drawId != null) return;
+    if (rev && T.mode === 'free'){ const [ix, iy] = scr2img(...p); T.draft = [[ix, iy]]; T.drawId = e.pointerId; T.lastPt = [ix, iy]; draw(); return; }
+    tap = {id: e.pointerId, x: p[0], y: p[1], ox: EDIT.view.ox, oy: EDIT.view.oy, moved: false};
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!EDIT) return; const T = toolState(), q = ptrs.get(e.pointerId);
+    if (!q){ if (T.split && e.pointerType !== 'touch'){ T.hover = scr2img(...local(e)); drawRaw(); } return; }
+    const p = local(e); q.xy = p; const V = EDIT.view;
+    if (gesture){ const touches = [...ptrs.values()].filter(t => t.type === 'touch'); if (touches.length < 2) return;
+      const [a, c] = touches.slice(0, 2).map(t => t.xy), d = Math.hypot(a[0] - c[0], a[1] - c[1]), m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], g = gesture.v;
+      const s = Math.max(V.fit * 0.8, Math.min(V.fit * 40, g.s * d / gesture.d)), ix = (gesture.m[0] - g.ox) / g.s, iy = (gesture.m[1] - g.oy) / g.s;
+      V.s = s; V.ox = m[0] - ix * s; V.oy = m[1] - iy * s; draw(); return; }
+    if (pan && pan.id === e.pointerId){ V.ox = pan.ox + p[0] - pan.x; V.oy = pan.oy + p[1] - pan.y; draw(); return; }
+    if (T.mode === 'free' && T.draft && e.pointerId === T.drawId){
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e], r = cv.getBoundingClientRect();
+      for (const ev of (evs.length ? evs : [e])){ const [ix, iy] = scr2img(ev.clientX - r.left, ev.clientY - r.top), l = T.draft[T.draft.length - 1];
+        if (Math.hypot(ix - l[0], iy - l[1]) * V.s > 1.5) T.draft.push([ix, iy]); T.lastPt = [ix, iy]; }
+      draw(); return; }
+    if (tap && tap.id === e.pointerId){ if (!tap.moved && Math.hypot(p[0] - tap.x, p[1] - tap.y) > 5) tap.moved = true; if (tap.moved){ V.ox = tap.ox + p[0] - tap.x; V.oy = tap.oy + p[1] - tap.y; draw(); } }
+  });
+  const endPtr = (e, cancel) => {
+    if (!EDIT || !ptrs.has(e.pointerId)) return; const T = toolState(); ptrs.delete(e.pointerId);
+    if (gesture && [...ptrs.values()].filter(t => t.type === 'touch').length < 2) gesture = null;
+    if (pan && pan.id === e.pointerId) pan = null;
+    if (e.pointerId === T.drawId){ T.drawId = null;
+      if (T.mode === 'free' && T.draft){ const raw = T.draft; T.draft = null; T.lastPt = null; if (cancel){ draw(); return; }
+        const pts = simplifyLoop(raw, 0.35); let len = 0; for (let i = 1; i < raw.length; i++) len += Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]);
+        if (len * EDIT.view.s < 6) return onTap(raw[0][0], raw[0][1]);         // a tap, not a stroke: select what is under it
+        commitPoly(pts); } return; }
+    if (tap && tap.id === e.pointerId){ const t = tap; tap = null; if (!t.moved && !cancel){ const [x, y] = scr2img(t.x, t.y); onTap(x, y); } }
+  };
+  cv.addEventListener('pointerup', e => endPtr(e, false)); cv.addEventListener('pointercancel', e => endPtr(e, true)); cv.addEventListener('lostpointercapture', e => endPtr(e, false));
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('dblclick', () => { const T = EDIT && EDIT.T; if (isReview() && T && T.mode === 'click' && T.draft && T.draft.length > 3){ T.draft.pop(); closePoly(); } });
+  cv.addEventListener('pointerleave', () => { const T = EDIT && EDIT.T; if (T && T.hover){ T.hover = null; drawRaw(); } });
+}
+document.addEventListener('keydown', e => { if (!EDIT || $('#detail').hidden) return; if (e.target && (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName))) return;
+  if (e.key === 'Escape') return escTool();
+  if (!isReview()) return; const T = toolState();
+  if (e.code === 'Space'){ e.preventDefault(); if (!T.space){ T.space = true; modeHud(); } return; }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')){ e.preventDefault(); return undoAny(); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if ('1234'.includes(k) && k.length === 1){ e.preventDefault(); return setTag(TOOL_TAGS[+k - 1].k); }
+  const act = {u: () => setFlag('u'), x: () => setFlag('cut'), f: () => setMode('free'), p: () => setMode('click'), s: () => setMode('sel'), v: () => setMode('dir'), c: () => setMode('cdir'),
+    z: undoAny, '0': fitView, '+': () => zoomAt(1.35, $('#pvCv').clientWidth / 2, $('#pvCv').clientHeight / 2), '=': () => zoomAt(1.35, $('#pvCv').clientWidth / 2, $('#pvCv').clientHeight / 2),
+    '-': () => zoomAt(1 / 1.35, $('#pvCv').clientWidth / 2, $('#pvCv').clientHeight / 2), n: nextUnreviewed, enter: () => { if (T.mode === 'click' && T.draft) closePoly(); },
+    delete: delSel, backspace: delSel, r: startRedraw}[k];
+  if (act){ e.preventDefault(); act(); } });
+document.addEventListener('keyup', e => { if (e.code === 'Space' && EDIT && EDIT.T && EDIT.T.space){ EDIT.T.space = false; modeHud(); } });
+function nextUnreviewed(){        // next automatic outline nobody has looked at: in the current cell if one is chosen, by number
+  const A = EDIT.A, C = EDIT.J.cells, done = new Set(Object.keys(EDIT.cellsDone)), cur = EDIT.sel ? Number(EDIT.S[EDIT.sel] && EDIT.S[EDIT.sel].num) : -1;
+  const L = Object.values(EDIT.S).filter(s => !s.excluded && effConfirm(s, A, C, done) === 'unreviewed' && (!EDIT.curCell || cellOf(...centreOf(s, A), C) === EDIT.curCell)).sort((a, b) => a.num - b.num);
+  if (!L.length) return toast(EDIT.curCell ? `칸 ${EDIT.curCell}에 미검토 결정이 없습니다.` : '미검토 결정이 없습니다.');
+  const s = L.find(x => x.num > cur) || L[0]; EDIT.sel = s.id; centerOn(s); renderSel(); draw();
+}
+function newState(pts, origin, parents, tag){
+  const num = EDIT.nextNum++; return {id: String(num), num, uid: Math.random().toString(16).slice(2, 10), origin, parents, pts, redrawn: false, tag, v: null, v_src: null, nodir: false, marks: [], cut: false,
+    u_edge: false, u_dir: false, excluded: null, confirm: 'edited', who: WHO, at: new Date().toISOString()}; }
+function brief(s){ if (!s) return null; return {tag: s.tag, v: s.v ? [r2(s.v[0]), r2(s.v[1])] : null, v_src: s.v_src, nodir: !!s.nodir, excluded: s.excluded ? s.excluded.reason : null, confirm: s.confirm,
+  u_edge: !!s.u_edge, u_dir: !!s.u_dir, cut: !!s.cut, marks: (s.marks || []).length, pts_n: s.pts.length, area: Math.round(polyAC(s.pts)[0]), parents: s.parents || [], theta: thetaOf(s, EDIT.A)}; }
+function mutate(op, ids, fn){
+  const before = {}; ids.forEach(id => { before[id] = clone(EDIT.S[id]); }); const cellsBefore = clone(EDIT.cellsDone), evLen = EDIT.events.length, nextBefore = EDIT.nextNum;
+  const created = fn() || []; const at = new Date().toISOString(); const all = ids.concat(created);
+  all.forEach(id => { const s = EDIT.S[id]; if (s){ s.who = WHO; s.at = at; } });
+  EDIT.events.push({at, who: WHO, op, ids: all, before: Object.fromEntries(all.map(id => [id, brief(before[id] || null)])), after: Object.fromEntries(all.map(id => [id, brief(EDIT.S[id])]))});
+  EDIT.undo.push({before, created, cellsBefore, evLen, nextBefore}); EDIT.dirty = true; saveDraft(); refreshAll();
+}
+function cellEvent(op, key){ const cellsBefore = clone(EDIT.cellsDone), evLen = EDIT.events.length; const at = new Date().toISOString();
+  if (op === 'cell-done') EDIT.cellsDone[key] = {who: WHO, at}; else delete EDIT.cellsDone[key];
+  EDIT.events.push({at, who: WHO, op, ids: ['cell:' + key], before: {}, after: {}}); EDIT.undo.push({before: {}, created: [], cellsBefore, evLen, nextBefore: EDIT.nextNum}); EDIT.dirty = true; saveDraft(); refreshAll(); }
+function undo(){ const u = EDIT && EDIT.undo.pop(); if (!u) return; Object.entries(u.before).forEach(([id, s]) => { EDIT.S[id] = s; }); u.created.forEach(id => { delete EDIT.S[id]; });
+  EDIT.cellsDone = u.cellsBefore; EDIT.events.length = u.evLen; EDIT.nextNum = u.nextBefore; if (EDIT.sel && !EDIT.S[EDIT.sel]) EDIT.sel = null; EDIT.dirty = EDIT.events.length > 0; saveDraft(); refreshAll(); }
+function overlapShare(s){            // share of this outline covered by other (not excluded) outlines — decides 'duplicate' without asking
+  const b = bbox(s.pts), st = Math.max(1, Math.min(b[2] - b[0], b[3] - b[1]) / 25); let n = 0, k = 0; const others = Object.values(EDIT.S).filter(o => o.id !== s.id && !o.excluded).map(o => [o, bbox(o.pts)]);
+  for (let y = b[1]; y <= b[3]; y += st) for (let x = b[0]; x <= b[2]; x += st){ if (!pip(x, y, s.pts)) continue; n++; if (others.some(([o, ob]) => x >= ob[0] && x <= ob[2] && y >= ob[1] && y <= ob[3] && pip(x, y, o.pts))) k++; }
+  return n ? k / n : 0; }
+
+/* ============================== selection panel ============================== */
+function zoomCanvas(s, showOutline){
+  const cv = $('#zoomCv'); if (!cv) return; const d = window.devicePixelRatio || 1, r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  const ctx = cv.getContext('2d'); const b = bbox(s.pts), w = b[2] - b[0], h = b[3] - b[1], pad = Math.max(25, 0.6 * Math.max(w, h)); const [W, H] = EDIT.J.picture_size;
+  const x0 = Math.max(0, b[0] - pad), y0 = Math.max(0, b[1] - pad), x1 = Math.min(W, b[2] + pad), y1 = Math.min(H, b[3] + pad); const k = Math.min(cv.width / (x1 - x0), cv.height / (y1 - y0));
+  const ox = (cv.width - (x1 - x0) * k) / 2, oy = (cv.height - (y1 - y0) * k) / 2;
+  ctx.fillStyle = '#0e1013'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = k < 3;
+  ctx.drawImage(EDIT.img, x0, y0, x1 - x0, y1 - y0, ox, oy, (x1 - x0) * k, (y1 - y0) * k);
+  if (showOutline){ ctx.setTransform(k, 0, 0, k, ox - x0 * k, oy - y0 * k); const kk = k / d;
+    drawObjects(ctx, viewS(), kk, {out: true, arr: true, num: false, exc: true, only: s.id}); ctx.lineWidth = 2.2 / kk; ctx.strokeStyle = '#fff'; ctx.setLineDash([]); polyPath(ctx, s.pts); ctx.stroke();
+    drawObjects(ctx, viewS(), kk, {out: false, arr: true, num: false, exc: false, only: s.id}); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+  ctx.fillStyle = '#000b'; ctx.fillRect(4 * d, 4 * d, 150 * d, 20 * d); ctx.fillStyle = '#fff'; ctx.font = `${12 * d}px system-ui`; ctx.textBaseline = 'top'; ctx.fillText(`원본 확대 ${fmt(k / d, 1)}배 · ${Math.round(x1 - x0)}×${Math.round(y1 - y0)} px`, 8 * d, 7 * d);
+}
+function dirLine(s){
+  const A = EDIT.A, R = EDIT.mode === 'auto' ? RES.auto : RES.current, M = R.main; const t = thetaOf(s, A); const c = classify(t, M);
+  const mainTxt = M.state === 'one' || M.state === 'two' ? `사진 주방향 ${fmt(M.main, 1)}°` : '사진 주방향 판단 보류';
+  if (t == null) return `${CLASS_KO.no_dir}${s.tag === 'clump' ? ((s.marks || []).length ? ` (덩어리 · 안쪽 방향 ${(s.marks || []).length}개)` : ' (덩어리)') : s.nodir ? ' (판독 어려움)' : s.excluded ? ' (제외)' : ''}`;
+  return `결정 ${fmt(t, 1)}° · ${mainTxt}${c.diff != null ? ` · 차이 ${fmt(c.diff, 1)}° · ${CLASS_KO[c.cls]}` : ''}`;
+}
+function renderSel(){
+  const box = $('#selCard'); if (!box || !EDIT) return; const S = viewS(), s = EDIT.sel && S[EDIT.sel]; const edit = EDIT.tab === 'edit';
+  if (!s){ box.innerHTML = `<p class="muted small" style="margin:0">${edit ? '선택(S)으로 결정을 누르면 여기에 정보가 나와요. 고치기는 사진 아래 도구로 합니다.' : '결정을 클릭하면 확대해서 볼 수 있어요. 위의 "번호 찾기"로도 찾을 수 있어요.'}</p>`; return; }
+  const A = EDIT.A, o = A[s.id], s0 = EDIT.S0[s.id], R = RES.current; const [cx, cy] = centreOf(s, A);
+  const a = areaOf(s, A), nm = EDIT.J.nm_per_px, side = Math.sqrt(4 * a / Math.sqrt(3)); const conf = effConfirm(s, A, EDIT.J.cells, new Set(Object.keys(EDIT.cellsDone)));
+  const t = thetaOf(s, A), t0 = s0 ? thetaOf(s0, A) : null, M = R.main, c = classify(t, M);
+  const autoTxt = o ? (HOLD_KO[o.status] || o.status).replace(/ \(.*\)$/, '') : ORIGIN_KO[s.origin] + (s.parents && s.parents.length ? ` (#${s.parents.join(', #')}에서)` : '');
+  const tagTxt = `${TAG_KO[s.tag]}${s0 && s0.tag !== s.tag ? ` <span class="muted">(자동 ${TAG_KO[s0.tag]})</span>` : ''}${s.excluded ? ` · <b>제외</b> (${esc(EXCL_KO[s.excluded.reason] || s.excluded.reason)})` : ''}`;
+  const dirTxt = t != null ? (s0 && t0 !== t ? `자동 ${t0 != null ? fmt(t0, 1) + '°' : '없음'} → 수정 ${fmt(t, 1)}°` : `${fmt(t, 1)}°`) : (s0 && t0 != null ? `자동 ${fmt(t0, 1)}° → 수정 없음` : '없음') + (s.tag === 'clump' && (s.marks || []).length ? ` · 덩어리 안 ${(s.marks || []).length}개` : s.nodir ? ' (판독 어려움)' : '');
+  const relTxt = t == null ? '–' : (M.state === 'one' || M.state === 'two') ? `${CLASS_KO[c.cls]} · 차이 ${fmt(c.diff, 1)}° <span class="muted">(사진 주방향 ${fmt(M.main, 1)}°)</span>` : '사진 주방향 판단 보류';
+  const kids = Object.values(EDIT.S).filter(x => (x.parents || []).includes(s.id)).map(x => '#' + x.num);
+  box.innerHTML = `<div class="row"><h2 style="margin:0">결정 #${esc(s.num)}</h2><span class="tag ${conf === 'edited' ? 'blue' : conf === 'kept' ? 'ok' : conf === 'hard' ? 'warn' : 'wait'}">${CONF_KO[conf]}</span></div>
+    <div style="position:relative; margin-top:8px"><canvas id="zoomCv"></canvas><label class="tiny" style="position:absolute; right:6px; bottom:6px; background:#000a; color:#fff; border-radius:6px; padding:1px 6px; display:flex; gap:4px; align-items:center"><input type="checkbox" id="zOut" ${EDIT.zOut === false ? '' : 'checked'}>윤곽</label></div>
+    <dl class="kv" style="margin-top:8px"><dt>유형</dt><dd>${tagTxt}</dd><dt>방향</dt><dd>${dirTxt}</dd><dt>주방향과</dt><dd>${relTxt}</dd>
+      <dt>크기</dt><dd>${nm ? `한 변 ${fmtN(Math.round(side * nm))} nm` : `${fmtN(Math.round(a))} px²`}</dd>
+      <dt>검토</dt><dd>${CONF_KO[conf]}${s.who ? ` · ${esc(s.who)} · ${esc(when(s.at))}` : ''}</dd>
+      ${o && o.status !== 'used' ? `<dt>자동 판독</dt><dd>${esc(autoTxt)}</dd>` : !o ? `<dt>출처</dt><dd>${esc(autoTxt)}</dd>` : ''}${kids.length ? `<dt>나뉜 결정</dt><dd>${kids.join(', ')}</dd>` : ''}</dl>
+    ${edit ? editButtons(s) : `<button id="goEditSel" class="primary" style="margin-top:8px; width:100%">이 결정 고치기</button>`}
+    <div class="row small" style="margin-top:8px"><a href="#" id="histBtn">이 결정의 수정 이력</a><span class="muted">·</span><a href="#" id="openList">결정 목록 보기</a></div><div id="histBox"></div>`;
+  zoomCanvas(s, EDIT.zOut !== false);
+}
+function editButtons(s){           // editing itself is done with the tools under the picture; the card keeps only what the tools do not cover
+  if (s.excluded) return `<div class="edits"><button data-op="restore" class="primary">되살리기</button><span class="small muted" style="align-self:center">지운 윤곽 (${esc(EXCL_KO[s.excluded.reason] || s.excluded.reason)})</span></div>`;
+  return (s.tag === 'clump' && (s.marks || []).length) ? `<div class="edits"><button data-op="unmark">덩어리 방향 1개 지움</button></div>` : '';
+}
+function applyOp(op, v){
+  const s = EDIT.S[EDIT.sel]; if (!s) return;
+  if (op === 'unmark') return mutate('unmark', [s.id], () => { s.marks = (s.marks || []).slice(0, -1); s.confirm = 'edited'; });
+  if (op === 'restore') return mutate('restore', [s.id], () => { const o = EDIT.A[s.id];
+    if (s.excluded && s.excluded.by === 'auto' && o && o.status === 'background' && o.status_before_background === 'used'){ s.v = o.v; s.v_src = 'auto'; s.nodir = false; }
+    s.excluded = null; s.confirm = 'edited'; });
+}
+
+/* ============================== table ============================== */
+const CLS_SHORT = {main: '일치', sixty: '약 60°', other: '기타', no_main: '–', no_dir: '방향 없음'};
+function tableRows(){
+  const S = viewS(), A = EDIT.A, R = EDIT.mode === 'auto' ? RES.auto : RES.current, M = R.main, done = new Set(Object.keys(EDIT.cellsDone)), nm = EDIT.J.nm_per_px; const f = $('#tf').value, q = $('#tq').value.trim();
+  return Object.values(S).filter(s => { const t = thetaOf(s, A);
+    if (q && !String(s.num).startsWith(q.replace(/^#/, ''))) return false;
+    if (f === 'excluded') return !!s.excluded; if (s.excluded) return false;
+    if (f === 'dir') return t != null; if (f === 'nodir') return t == null; if (f === 'edited') return isChanged(s) || s.confirm !== 'unreviewed'; if (f === 'unreviewed') return effConfirm(s, A, EDIT.J.cells, done) === 'unreviewed'; return true; })
+    .sort((a, b) => a.num - b.num).map(s => { const t = thetaOf(s, A), s0 = EDIT.S0[s.id], t0 = s0 ? thetaOf(s0, A) : null, c = classify(t, M), [x, y] = centreOf(s, A), a = areaOf(s, A), o = A[s.id];
+      return {s, num: s.num, tag: TAG_KO[s.tag] + (s.excluded ? ' · 제외(' + (EXCL_KO[s.excluded.reason] || '') + ')' : ''), auto: o ? (HOLD_KO[o.status] || o.status).replace(/ \(.*\)$/, '') : ORIGIN_KO[s.origin], t0, t, cls: CLS_SHORT[c.cls], diff: c.diff,
+              side: nm ? Math.sqrt(4 * a / Math.sqrt(3)) * nm : null, cell: cellName(cellOf(x, y, EDIT.J.cells)).replace('번 칸', ''), conf: CONF_KO[effConfirm(s, A, EDIT.J.cells, done)]}; });
+}
+function renderTable(){
+  if (!$('#otbl')) return;
+  const rows = tableRows(), shown = rows.slice(0, 1500);
+  $('#tInfo').textContent = `${rows.length}개${rows.length > shown.length ? ` (앞 ${shown.length}개 표시)` : ''}`;
+  $('#otbl tbody').innerHTML = shown.map(r => `<tr class="pick ${r.s.id === EDIT.sel ? 'sel' : ''}" data-id="${esc(r.s.id)}"><td class="num">${r.num}</td><td>${esc(r.tag)}</td><td>${esc(r.auto)}</td>
+    <td class="num">${EDIT.mode === 'cur' && r.s.origin === 'auto' && r.t0 !== r.t ? `${r.t0 != null ? fmt(r.t0, 1) : '–'} → ${r.t != null ? fmt(r.t, 1) : '–'}` : (r.t != null ? fmt(r.t, 1) : '–')}</td><td>${esc(r.cls)}</td><td class="num">${r.diff != null ? fmt(r.diff, 1) : '–'}</td>
+    <td class="num">${r.side != null ? fmtN(Math.round(r.side)) : '–'}</td><td>${r.cell}</td><td>${esc(r.conf)}</td></tr>`).join('');
+}
+function markRow(){ document.querySelectorAll('#otbl tr.sel').forEach(t => t.classList.remove('sel')); const tr = EDIT.sel && document.querySelector(`#otbl tr[data-id="${CSS.escape(EDIT.sel)}"]`); if (tr){ tr.classList.add('sel');   // keep the row in view inside the list's own box only — never scroll the page (it pulled the screen away from the photo while drawing)
+    const box = tr.closest('.tablewrap'); if (box && box.clientHeight){ const rb = box.getBoundingClientRect(), rt = tr.getBoundingClientRect(), head = (box.querySelector('thead') || {offsetHeight: 0}).offsetHeight;
+      if (rt.top < rb.top + head) box.scrollTop -= rb.top + head - rt.top; else if (rt.bottom > rb.bottom) box.scrollTop += rt.bottom - rb.bottom; } } }
+function tableCsv(){
+  const rows = tableRows(); const H = ['photo_id', 'auto_k', 'version_base', 'view', 'num', 'id', 'origin', 'parents', 'tag', 'excluded', 'auto_status', 'theta_auto', 'theta_now', 'main_class', 'diff_from_main', 'equiv_side_nm', 'area_px', 'cell', 'confirm', 'who', 'at'];
+  const L = rows.map(r => [EDIT.pid, EDIT.a.k, EDIT.base_n, EDIT.mode, r.num, r.s.id, r.s.origin, (r.s.parents || []).join('/'), r.s.tag, r.s.excluded ? r.s.excluded.reason : '', EDIT.A[r.s.id] ? EDIT.A[r.s.id].status : '', r.t0, r.t, r.cls, r.diff, r.side != null ? Math.round(r.side) : '', Math.round(areaOf(r.s, EDIT.A)), r.cell, r.conf, r.s.who || '', r.s.at || '']);
+  const t = '﻿' + [H].concat(L).map(r => r.map(v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
+  const b = new Blob([t], {type: 'text/csv'}), u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = `${CUR.meta.run || 'photo'}_${EDIT.pid}_crystals_${EDIT.mode === 'auto' ? 'auto' : 'v' + EDIT.base_n + (EDIT.dirty ? '-unsaved' : '')}.csv`; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(u); l.remove(); }, 1500);
+}
+
+/* ============================== history ============================== */
+async function loadVersions(){
+  if (EDIT.versions) return EDIT.versions; const files = (CUR.reviews || []).filter(f => /\.json$/.test(f)); const out = [];
+  for (let i = 0; i < files.length; i += 30){ const r = await api('files', {photo_id: EDIT.pid, paths: files.slice(i, i + 30).map(f => 'reviews/' + f)});
+    r.files.forEach(f => { if (f.text){ try { const R = JSON.parse(f.text); if (R.schema === 'ws2-sem-review/2' && R.auto_k === EDIT.a.k) out.push(R); } catch (e){} } }); }
+  out.sort((a, b) => a.n - b.n); EDIT.versions = out; return out;
+}
+const briefTxt = b => !b ? '없음' : `${TAG_KO[b.tag] || b.tag}${b.excluded ? ' · 제외(' + (EXCL_KO[b.excluded] || b.excluded) + ')' : ''}${b.theta != null ? ' · 방향 ' + fmt(b.theta, 1) + '°' : ' · 방향 없음'}${b.nodir ? ' (판독 어려움)' : ''}${b.v && b.v_src === 'person' ? ' · 꼭짓점 사람' : ''}${b.marks ? ' · 덩어리 안 방향 ' + b.marks : ''}${b.u_edge ? ' · 경계 불확실' : ''}${b.u_dir ? ' · 방향 불확실' : ''} · ${CONF_KO[b.confirm] || b.confirm} · 꼭짓점 ${b.pts_n}점/${fmtN(b.area)} px²`;
+async function showHistory(){
+  const s = EDIT.S[EDIT.sel] || EDIT.S0[EDIT.sel]; if (!s) return; const box = $('#histBox'); box.innerHTML = '<p class="small muted">이력을 불러오는 중…</p>';
+  try { const V = await loadVersions(); const id = s.id; const rows = [];
+    const s0 = EDIT.S0[id]; rows.push(['자동 (SAM 최초)', '', s0 ? briefTxt(brief(s0)) : `${ORIGIN_KO[s.origin]}${s.parents && s.parents.length ? ' (부모 #' + s.parents.join(', #') + ')' : ''}`]);
+    V.forEach(R => (R.events || []).forEach(e => { if ((e.ids || []).includes(id) || (s.parents || []).some(p => (e.ids || []).includes(p) && e.op !== 'cell-done')) rows.push([`${R.n}판${R.base_n != null ? ' (' + (R.base_n || '자동') + '에서)' : ''}`, `${esc(e.who)} · ${esc(when(e.at))}`, `${OP_KO[e.op] || e.op}${(e.ids || []).length > 1 ? ' [' + e.ids.join(', ') + ']' : ''}: ${briefTxt(e.before[id])} → ${briefTxt(e.after[id])}`]); }));
+    EDIT.events.forEach(e => { if ((e.ids || []).includes(id)) rows.push(['저장 전', `${esc(e.who)} · ${esc(when(e.at))}`, `${OP_KO[e.op] || e.op}: ${briefTxt(e.before[id])} → ${briefTxt(e.after[id])}`]); });
+    box.innerHTML = `<table class="hist"><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>${rows.length === 1 ? '<p class="small muted">이 결정을 고친 기록이 없습니다.</p>' : ''}`; }
+  catch (e){ box.innerHTML = `<p class="err small">${esc(e.message)}</p>`; }
+}
+
+/* ============================== saving ============================== */
+async function saveV2(){
+  if (!EDIT || !EDIT.dirty) return; if ($('#btnSave')){ $('#btnSave').disabled = true; $('#btnSave').textContent = '저장 중…'; }
+  try { const res = stripResult(RES);
+    const r = await api('saveReview', {schema: 2, photo_id: EDIT.pid, who: WHO, who_key: lkey(WHO), auto_k: EDIT.a.k, objects_fp: EDIT.fp, base_n: EDIT.base_n, objs: diffObjs(), cells_done: EDIT.cellsDone, events: EDIT.events, result: res, app: APP_VERSION});
+    CUR.meta = r.meta; CUR.reviews = (CUR.reviews || []).concat([r.file]); const was = EDIT.base_n; EDIT.base_n = r.n; EDIT.events = []; EDIT.undo = []; EDIT.dirty = false; EDIT.versions = null; LS.del(EDIT.draftKey);
+    toast(`${r.n}판으로 저장 · 방향 ${res.current.n}개 · S3 ${fmt(res.current.S3)}`);
+    if (r.others_saved_meanwhile) toast(`그 사이 다른 사람이 ${r.previous_latest}판을 저장했습니다. 이 작업은 ${r.n}판으로 따로 보존되었습니다 (기록에서 각각 열 수 있음).`, 9000);
+    if ($('#logBody')) $('#logBody').innerHTML = shotInfoHtml(CUR.meta) + logHtml(CUR.meta); const h = $('#dHead'); if (h) h.outerHTML = headHtml(CUR.meta); refreshAll(); return true; }
+  catch (e){ if (e.code === 'password') return showLogin(e.message); toast(`저장 실패: ${e.message} — 수정 내용은 이 PC에 남아 있습니다. 다시 저장해 보세요.`, 9000); refreshAll(); return false; }
+}
+
+/* ============================== readings made before 1.4.1 (no whole-photo list) ============================== */
+function renderLegacy(){
+  const m = CUR.meta, a = currentAutoView(m), el = $('#detail'), A = m.auto || [], v = m.latest_review, vOk = v && v.auto_k === a.k && v.schema !== 2;
+  el.innerHTML = headHtml(m) + `<div class="note small banner">이 판독본(${a.k})은 1.4.1 이전에 만들어져 <b>사진 전체 검토</b>(결정 선택·상세창·칸 검토)를 쓸 수 없습니다. 아래 <b>다시 판독 요청</b>을 누르고 Colab을 한 번 실행하면, 같은 SAM 결과로 새 판독본이 만들어집니다 (판독 숫자는 같고 SAM은 다시 돌리지 않음).
+      <button id="btnReread" class="primary" style="margin-left:6px">다시 판독 요청</button></div>
+    <div class="res3"><div class="res"><h4>사진 전체 · 자동</h4><div class="row" style="gap:14px"><div><div class="big">${a.whole.read}</div><div class="l">방향 수</div></div><div><div class="big">${fmt(a.whole.S3)}</div><div class="l">S3</div></div><div><div class="big">${fmt(a.whole.S6)}</div><div class="l">S6</div></div></div></div>
+      <div class="res"><h4>검토 상자 (이전 형식)</h4><div class="row" style="gap:14px"><div><div class="big">${vOk ? v.n_dir : '–'}</div><div class="l">검토 후 방향 수</div></div><div><div class="big">${vOk ? fmt(v.S3) : '–'}</div><div class="l">검토 후 S3</div></div></div>
+        <button id="btnReview" style="margin-top:6px">상자 검토 열기 (이전 형식)</button></div></div>
+    <div class="card" style="margin-top:10px"><div class="row" style="margin-bottom:8px"><button data-img="overlay" class="imgTab on">판독 그림</button><button data-img="original" class="imgTab">원본</button><button data-img="dist" class="imgTab">방향 분포</button>
+      ${A.length > 1 ? A.map(x => `<button data-k="${x.k}" class="pickAuto ${x.k === a.k ? 'on' : ''}">${esc(SIDE_KO[x.crystal_side_asked] || x.crystal_side_asked)} · 판독 ${x.whole.read}</button>`).join('') : ''}</div><div id="imgBox" class="muted">그림을 불러오는 중…</div></div>` + logHtml(m);
+  loadImg('overlay');
+}
+async function loadImg(kind){
+  const m = CUR.meta, a = currentAutoView(m), box = $('#imgBox'); if (!box) return; document.querySelectorAll('.imgTab').forEach(b => b.classList.toggle('on', b.dataset.img === kind));
+  const path = kind === 'overlay' ? `auto/${a.k}/overlay_web.jpg` : kind === 'dist' ? `auto/${a.k}/direction_distribution.png` : `original/${m.file}`; const key = m.photo_id + '|' + path;
+  box.textContent = '그림을 불러오는 중…';
+  try { if (!IMG_CACHE[key]) IMG_CACHE[key] = await fileUrl(m.photo_id, path); if (CUR.meta.photo_id !== m.photo_id) return;
+    if (kind === 'original' && /\.tiff?$/i.test(m.file)) box.innerHTML = '<p class="muted">TIF 원본은 브라우저에서 바로 보이지 않습니다. 판독 그림을 보세요.</p>';
+    else box.innerHTML = `<img class="fit" alt="${kind}" src="${IMG_CACHE[key]}">`; }
+  catch (e){ box.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+}
+let RV = null;
+const reviewFiles = () => CUR.reviews || [];
+function chooseStart(){
+  const m = CUR.meta, a = currentAutoView(m), v = m.latest_review; const opts = [];
+  if (v && v.auto_k === a.k && v.schema !== 2) opts.push(['saved', `최신 상자 검토본에서 이어서 (${v.n}판 · ${v.who} · ${when(v.at)})`, v.n]);
+  opts.push(['auto', '자동 판독본에서 새로 시작', null]); opts.push(['draft', '이 PC에 남아 있는 내 임시 작업에서 이어서', null]);
+  $('#startOpts').innerHTML = opts.map(o => `<p><button class="startOpt" data-mode="${o[0]}" data-n="${o[2] == null ? '' : o[2]}" style="width:100%; text-align:left">${esc(o[1])}</button></p>`).join('');
+  $('#dlgStart').showModal();
+}
+$('#startOpts').addEventListener('click', e => { const b = e.target.closest('.startOpt'); if (!b) return; $('#dlgStart').close(); startReview(b.dataset.mode, b.dataset.n ? Number(b.dataset.n) : null); });
+$('#startCancel').onclick = () => $('#dlgStart').close();
+async function startReview(mode, n){
+  const m = CUR.meta; let a = currentAutoView(m); toast('검토 화면을 불러오는 중…', 8000);
+  try {
+    let start = null, startN = null;
+    if (mode === 'saved'){ const f = reviewFiles().find(x => Number(x.slice(0, 4)) === n); if (!f) throw new Error(`검토본 ${n}판 파일을 찾지 못했습니다.`);
+      const R = JSON.parse(await fileText(m.photo_id, 'reviews/' + f)); start = R.payload; startN = R.n; a = (m.auto || []).find(x => x.k === R.auto_k) || a; }
+    const [html, pre] = await Promise.all([fileText(m.photo_id, `auto/${a.k}/review.html`), fileText(m.photo_id, `auto/${a.k}/preload.json`)]);
+    RV = {photo_id: m.photo_id, auto_k: a.k, page_key: a.page_key, preDoc: JSON.parse(pre).docs[0], startedFrom: startN, latestAtOpen: m.latest_review ? m.latest_review.n : 0};
+    const bridge = `<script>window.__WS2_BRIDGE__ = ${JSON.stringify({who: WHO, mode, start}).replace(/</g, '\\u003c')};<\/script><script>(${bridgeCode.toString()})();<\/script>`;
+    const i = html.lastIndexOf('</body>'); $('#rvFrame').srcdoc = i >= 0 ? html.slice(0, i) + bridge + html.slice(i) : html + bridge;
+    $('#rvTitle').textContent = `${m.run || ''} ${m.position || ''} · 상자 검토 (이전 형식)`; $('#rvFrom').textContent = mode === 'saved' ? `${startN}판에서 시작` : mode === 'auto' ? '자동 판독본에서 시작' : '이 PC의 임시 작업에서 시작';
+    $('#rvMsg').textContent = ''; $('#rv').hidden = false;
+  } catch (e){ if (e.code === 'password') return showLogin(e.message); toast(e.message, 6000); }
+}
+function bridgeCode(){
+  const B = window.__WS2_BRIDGE__ || {}; const who = document.getElementById('who');
+  try {
+    who.value = B.who || ''; try { localStorage.setItem('ws2who', who.value); } catch (e){}
+    if (B.mode === 'auto' || B.mode === 'saved'){ try { localStorage.removeItem(LKEY()); } catch (e){} }
+    loadMine();
+    if (B.mode === 'saved' && B.start){ (B.start.docs || []).forEach(v => { if (state[v.box]) state[v.box] = {polys: v.polys || [], done: !!v.done, practice: !!v.practice, status: v.status || '', why: v.why || '', rev: v.rev || 0, checks: v.checks || {}}; });
+      localSaveAll(); renderNav(); renderSide(); draw(); }
+    who.readOnly = true;
+  } catch (e){ parent.postMessage({type: 'ws2-error', message: String(e && e.message || e)}, '*'); }
+  window.addEventListener('message', ev => { const d = ev.data || {};
+    if (d.type === 'ws2-get'){ try { parent.postMessage({type: 'ws2-payload', payload: exportPayload()}, '*'); } catch (e){ parent.postMessage({type: 'ws2-error', message: String(e && e.message || e)}, '*'); } }
+    if (d.type === 'ws2-toast'){ try { toast(d.text); } catch (e){} } });
+  parent.postMessage({type: 'ws2-ready'}, '*');
+}
+window.addEventListener('message', async ev => { const d = ev.data || {}; if (!RV || ev.source !== $('#rvFrame').contentWindow) return;
+  if (d.type === 'ws2-ready') $('#toast').hidden = true;
+  if (d.type === 'ws2-error') toast('검토 화면 오류: ' + d.message, 7000);
+  if (d.type === 'ws2-payload') saveReview1(d.payload); });
+$('#rvSave').onclick = () => { $('#rvSave').disabled = true; $('#rvMsg').textContent = '저장 중…'; $('#rvFrame').contentWindow.postMessage({type: 'ws2-get'}, '*'); };
+async function saveReview1(payload){
+  try { const result = computeResult(payload, RV.preDoc);
+    const r = await api('saveReview', {photo_id: RV.photo_id, who: WHO, who_key: lkey(WHO), auto_k: RV.auto_k, page_key: RV.page_key, started_from: RV.startedFrom == null ? RV.latestAtOpen : RV.startedFrom, payload, result});
+    CUR.meta = r.meta; CUR.reviews = (CUR.reviews || []).concat([r.file]); RV.startedFrom = r.n; RV.latestAtOpen = r.n;
+    $('#rvMsg').textContent = `${r.n}판으로 저장됨 · 방향 ${result.n}개 · S3 ${fmt(result.S3)} · S6 ${fmt(result.S6)}` + (r.others_saved_meanwhile ? ' · 그 사이 다른 사람이 저장한 판이 있습니다' : '');
+  } catch (e){ if (e.code === 'password'){ $('#rv').hidden = true; return showLogin(e.message); } $('#rvMsg').textContent = '저장 실패: ' + e.message; }
+  $('#rvSave').disabled = false;
+}
+$('#rvClose').onclick = () => { $('#rv').hidden = true; $('#rvFrame').srcdoc = ''; RV = null; renderDetail(); };
+
+/* ============================== registering a folder ============================== */
+const IMG_EXT = /\.(jpe?g|tiff?|png|bmp)$/i;
+function parseName2(name){
+  const stem = name.replace(/\.[^.]+$/, ''), toks = stem.split('_'); const r = /(R\d{3})/.exec(stem), p = /_(P[A-Za-z0-9.(),\-]+?)(?:_|$)/.exec(stem);
+  let mag = null; const i0 = p ? Math.max(1, toks.indexOf(p[1]) + 1) : 1;
+  for (let i = i0; i < toks.length && mag == null; i++){ const m = /^(\d{2,7})\s*[xX×]$/.exec(toks[i]) || /^[xX×](\d{2,7})$/.exec(toks[i]); if (m) mag = Number(m[1]); }
+  for (let i = i0; i < toks.length && mag == null; i++){ if (/^\d{3,7}$/.test(toks[i])) mag = Number(toks[i]); }
+  if (mag == null){ const m = /(\d{3,7})\s*[xX]/.exec(stem); if (m) mag = Number(m[1]); }
+  return {run: r ? r[1] : '', position: p ? p[1] : '', magnification: mag};
+}
+function parseTxt(text){
+  const D = {}; String(text || '').split(/\r?\n/).forEach(l => { const m = /^\$+([A-Z0-9_%]+)\s?(.*)$/.exec(l.trim()); if (m && !(m[1] in D)) D[m[1]] = m[2].trim(); });
+  const mag = parseInt(D.CM_MAG, 10); if (!(mag > 0)) return null; const nm = Math.round(94000 / mag * 1e4) / 1e4;
+  const bar = parseInt(D.SM_MICRON_BAR, 10), mm = /([\d.]+)\s*(nm|um|µm|mm)/.exec(D.SM_MICRON_MARKER || ''); const markerNm = mm ? Number(mm[1]) * ({nm: 1, um: 1e3, 'µm': 1e3, mm: 1e6}[mm[2]]) : null;
+  return {magnification: mag, nm_per_px: nm, metadata_bar_px: bar || null, metadata_marker: D.SM_MICRON_MARKER || null, metadata_bar_agrees: bar && markerNm ? Math.abs(markerNm / nm - bar) <= 1 : null,
+          date: D.CM_DATE || null, time: D.CM_TIME || null, instrument: D.CM_INSTRUMENT || null, accel_kv: D.CM_ACCEL_VOLT || null, wd_mm: D.SM_WD || null, full_size: D.CM_FULL_SIZE || null, title_in_txt_not_used: D.CM_TITLE || null};
+}
+const txtTime = P => { if (!P || !P.date || !P.time) return null; const d = new Date(P.date.replace(/\//g, '-') + 'T' + P.time); return isNaN(d) ? null : d.getTime(); };
+function excludeWhy(rel, stem){
+  if (/(^|_)line(_|$)/i.test(stem)) return '측정선이 그려진 사진 (_line)';
+  if (/(^|\/)SEM image(\/|$)/i.test(rel) || /_v\d+(\.\d+)+$/i.test(stem) || /_(overlay|review|labels?|result)$/i.test(stem)) return '과거 분석 결과 그림';
+  return '';
+}
+function precursorOf(path){ if (/(^|[^A-Za-z0-9])H2S([^A-Za-z0-9]|$)/i.test(path)) return 'H2S'; if (/(^|[^A-Za-z0-9])DMS([^A-Za-z0-9]|$)/i.test(path)) return 'DMS'; return ''; }
+async function sha16(buf){ const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf)); return Array.from(h.slice(0, 8)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+function toB64(buf){ const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+let REG = null;
+async function entriesFromDrop(dt){
+  const out = [], items = Array.from(dt.items || []).map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  async function walk(en){ if (en.isFile){ const f = await new Promise((res, rej) => en.file(res, rej)); out.push({file: f, rel: en.fullPath.replace(/^\//, '')}); }
+    else if (en.isDirectory){ const rd = en.createReader(); let batch; do { batch = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const e of batch) await walk(e); } while (batch.length); } }
+  for (const en of items) await walk(en);
+  if (!items.length) Array.from(dt.files || []).forEach(f => out.push({file: f, rel: f.name}));
+  return out;
+}
+async function analyseEntries(entries){
+  $('#regBox').hidden = false; $('#regSum').textContent = '파일을 살펴보는 중…'; $('#regTbl tbody').innerHTML = ''; $('#upErr').textContent = ''; $('#upProg').textContent = ''; $('#upRetry').hidden = true;
+  const dirOf = rel => rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
+  const imgs = entries.filter(e => IMG_EXT.test(e.file.name)), txts = entries.filter(e => /\.txt$/i.test(e.file.name)), others = entries.length - imgs.length - txts.length;
+  const txtBy = {}; for (const t of txts){ t.dir = dirOf(t.rel); t.stem = t.file.name.replace(/\.[^.]+$/, ''); t.text = await t.file.text(); t.parsed = parseTxt(t.text); t.used = false; txtBy[(t.dir + '|' + t.stem).toLowerCase()] = t; }
+  if (!INDEX){ try { INDEX = (await api('list')).index; } catch (e){} }
+  const known = new Set(Object.keys((INDEX && INDEX.photos) || {})), seen = {}; const items = [];
+  for (let i = 0; i < imgs.length; i++){ const e = imgs[i]; $('#regSum').textContent = `사진 지문 계산 중 ${i + 1} / ${imgs.length}`;
+    const dir = dirOf(e.rel), stem = e.file.name.replace(/\.[^.]+$/, ''), g = parseName2(e.file.name), pre = precursorOf(e.rel); const t = txtBy[(dir + '|' + stem).toLowerCase()];
+    if (t) t.used = true; const id = 'P-' + await sha16(await e.file.arrayBuffer());
+    const it = {file: e.file, rel: e.rel, dir, stem, run: g.run, position: g.position, magnification: g.magnification, precursor: pre, preSrc: pre ? 'folder name' : '', photo_id: id,
+                txt: t ? {name: t.file.name, rel: t.rel, text: t.text, parsed: t.parsed, paired_by: 'same name'} : null, cand: null, candOk: false, why: excludeWhy(e.rel, stem), state: '', err: ''};
+    if (known.has(id)) it.state = 'exists'; else if (seen[id]) it.state = 'dup:' + seen[id]; else seen[id] = e.rel;
+    it.include = !it.why && !it.state; items.push(it); }
+  // TXT without a photo of the same name: offer the photo in the same folder whose file-name magnification matches and that has no TXT (a person confirms)
+  const loose = txts.filter(t => !t.used);
+  loose.forEach(t => { if (!t.parsed) return; const c = items.filter(it => it.dir === t.dir && !it.txt && !it.cand && it.magnification === t.parsed.magnification);
+    if (!c.length) return; const tt = txtTime(t.parsed); c.sort((a, b) => Math.abs((a.file.lastModified || 0) - (tt || 0)) - Math.abs((b.file.lastModified || 0) - (tt || 0)));
+    const it = c[0]; it.cand = {name: t.file.name, rel: t.rel, text: t.text, parsed: t.parsed, paired_by: 'person', dt: tt && it.file.lastModified ? Math.round(Math.abs(it.file.lastModified - tt) / 60000) : null, others: c.length - 1}; t.used = 'cand'; });
+  REG = {items, loose: loose.filter(t => t.used !== 'cand'), others, batch: new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + '_' + lkey(WHO)};
+  renderReg();
+}
+function renderReg(){
+  const R = REG, it = R.items, n = {all: it.length, inc: it.filter(i => i.include).length, txt: it.filter(i => i.txt).length, cand: it.filter(i => i.cand).length, ex: it.filter(i => i.why).length, have: it.filter(i => i.state === 'exists').length, dup: it.filter(i => /^dup/.test(i.state)).length};
+  $('#regSum').innerHTML = `사진 ${n.all}장 (등록할 것 ${n.inc}) · 같은 이름 TXT ${n.txt} · TXT 짝 후보 ${n.cand} · 기본 제외 ${n.ex} · 이미 등록됨 ${n.have} · 같은 파일 중복 ${n.dup}${R.loose.length ? ` · 짝 없는 TXT ${R.loose.length}개 (연결 안 함)` : ''}${R.others ? ` · 사진·TXT 아닌 파일 ${R.others}개 (무시)` : ''}`;
+  $('#regMagNote').textContent = `배율은 파일 이름에서 읽어 그대로 등록합니다 (못 읽으면 미입력, 나중에 고칠 수 있음). 이번 확인 자료에 포함된 촬영 배율: ${CONFIRM_MAGS.map(fmtN).join(', ')}배.`;
+  $('#regTbl tbody').innerHTML = it.map((i, k) => { const P = i.txt && i.txt.parsed; const off = !i.include;
+    const magWarn = i.magnification && (i.magnification < CONFIRM_MAGS[0] || i.magnification > CONFIRM_MAGS[CONFIRM_MAGS.length - 1]) ? ' <span class="tag warn">확인 자료 범위 밖</span>' : '';
+    const txtCell = i.txt ? `${esc(i.txt.name)}${P && P.magnification !== i.magnification && i.magnification ? ` <span class="tag warn">TXT 배율 ${fmtN(P.magnification)}</span>` : ''}${P && P.metadata_bar_agrees === false ? ' <span class="tag warn">눈금 불일치</span>' : ''}${!P ? ' <span class="tag warn">배율 없음</span>' : ''}`
+      : i.cand ? `<label style="display:flex; gap:4px; align-items:center; margin:0; color:var(--ink)"><input type="checkbox" class="regCand" data-k="${k}" ${i.candOk ? 'checked' : ''}> 후보 ${esc(i.cand.name)} (배율 ${fmtN(i.cand.parsed.magnification)} 같음${i.cand.dt != null ? `, 시각 차 ${i.cand.dt}분` : ''}${i.cand.others ? `, 다른 후보 ${i.cand.others}` : ''}) 연결</label>` : '<span class="muted">없음 (눈금 막대 사용)</span>';
+    const st = (i.why && i.state ? `<span class="tag wait">${esc(i.why)}</span> ` : '') + (i.state === 'exists' ? '<span class="tag wait">이미 등록됨 · 건너뜀</span>' : /^dup:/.test(i.state) ? `<span class="tag wait">같은 파일 중복 (${esc(i.state.slice(4))})</span>` : i.state === 'ok' ? '<span class="tag ok">등록됨</span>' : i.state === 'fail' ? `<span class="tag bad" title="${esc(i.err)}">실패</span>` : i.why ? `<span class="tag wait">${esc(i.why)}</span>` : '');
+    const pt = i.txt ? P : (i.candOk ? i.cand.parsed : null);
+    return `<tr class="${off ? 'off' : ''} ${i.state === 'fail' ? 'fail' : ''}"><td><input type="checkbox" class="regInc" data-k="${k}" ${i.include ? 'checked' : ''} ${i.state === 'exists' || i.state === 'ok' ? 'disabled' : ''}></td><td title="${esc(i.rel)}">${esc(i.rel)}</td><td>${esc(i.run || '–')}</td><td>${esc(i.position || '–')}</td>
+      <td class="num">${i.magnification ? fmtN(i.magnification) : '<span class="muted">미입력</span>'}${magWarn}</td><td>${i.precursor ? esc(PRE_KO[i.precursor]) + ' <span class="muted tiny">(폴더)</span>' : '<span class="muted">' + esc(PRE_KO[$('#regPre').value]) + '</span>'}</td><td>${txtCell}</td><td class="num">${pt ? fmt(pt.nm_per_px, 3) : '–'}</td><td>${st}</td></tr>`; }).join('');
+  const todo = it.filter(i => i.include && !['exists', 'ok'].includes(i.state)).length; $('#upGo').disabled = !todo; $('#upGo').textContent = todo ? `선택한 사진 ${todo}장 등록` : '등록할 사진 없음';
+}
+async function uploadReg(onlyFailed){
+  const L = REG.items.filter(i => i.include && !['exists', 'ok'].includes(i.state) && (!onlyFailed || i.state === 'fail')); if (!L.length) return;
+  $('#upGo').disabled = true; $('#upRetry').hidden = true; let ok = 0, fail = 0, dup = 0;
+  for (let k = 0; k < L.length; k++){ const i = L[k]; $('#upProg').textContent = `${k + 1} / ${L.length} 올리는 중: ${i.rel}`;
+    try { const buf = await i.file.arrayBuffer(); const T = i.txt || (i.candOk ? i.cand : null);
+      const r = await api('register', {photo_id: i.photo_id, filename: i.file.name, mime: i.file.type || (/\.tiff?$/i.test(i.file.name) ? 'image/tiff' : 'image/jpeg'), b64: toB64(buf),
+        meta: {run: i.run, position: i.position, magnification: i.magnification, magnification_source: i.magnification ? 'file name' : null, precursor: i.precursor || $('#regPre').value, precursor_source: i.precursor ? 'folder name' : 'chosen at registration',
+               note: $('#regNote').value.trim(), uploader: WHO, crystal_side: 'auto', rel_path: i.rel, batch: REG.batch, file_modified: i.file.lastModified ? new Date(i.file.lastModified).toISOString() : null},
+        txt: T ? {name: T.name, text: T.text, paired_by: T.paired_by, rel_path: T.rel, parsed: T.parsed} : null});
+      if (r.exists){ i.state = 'exists'; dup++; } else { i.state = 'ok'; ok++; } i.err = ''; }
+    catch (e){ if (e.code === 'password'){ $('#dlgUpload').close(); return showLogin(e.message); } i.state = 'fail'; i.err = e.message; fail++; }
+    renderReg(); }
+  $('#upProg').innerHTML = `등록 ${ok}장` + (dup ? ` · 이미 있던 사진 ${dup}장` : '') + (fail ? ` · <b class="err">실패 ${fail}장</b> (사유는 "실패" 표시에 마우스를 올리면 보임)` : '') + (ok ? ' — Colab을 실행하면 결과가 붙습니다.' : '');
+  $('#upRetry').hidden = !REG.items.some(i => i.state === 'fail'); try { INDEX = (await api('list')).index; renderList(); } catch (e){}
+}
+$('#btnUpload').onclick = () => { REG = null; $('#regBox').hidden = true; $('#upDir').value = ''; $('#upFile').value = ''; $('#dlgUpload').showModal(); };
+$('#upCancel').onclick = () => { $('#dlgUpload').close(); if (!$('#list').hidden) renderList(); };
+$('#upDir').onchange = e => analyseEntries(Array.from(e.target.files || []).map(f => ({file: f, rel: f.webkitRelativePath || f.name})));
+$('#upFile').onchange = e => analyseEntries(Array.from(e.target.files || []).map(f => ({file: f, rel: f.name})));
+const drop = $('#drop'); ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', async e => { const en = await entriesFromDrop(e.dataTransfer); analyseEntries(en); });
+$('#regTbl').addEventListener('change', e => { const t = e.target; if (!REG) return; const i = REG.items[Number(t.dataset.k)];
+  if (t.classList.contains('regInc')) i.include = t.checked; if (t.classList.contains('regCand')) i.candOk = t.checked; renderReg(); });
+$('#regPre').onchange = () => REG && renderReg();
+$('#upGo').onclick = () => uploadReg(false); $('#upRetry').onclick = () => uploadReg(true);
+
+/* ============================== photo details dialog ============================== */
+function openMeta(){ const m = CUR.meta; $('#mRun').value = m.run || ''; $('#mPos').value = m.position || ''; $('#mMag').value = m.magnification || ''; $('#mPre').value = m.precursor || 'unknown'; $('#mNote').value = m.note || ''; $('#mErr').textContent = ''; $('#dlgMeta').showModal(); }
+$('#mCancel').onclick = () => $('#dlgMeta').close();
+$('#mSave').onclick = async () => { try { const r = await api('updateMeta', {photo_id: CUR.meta.photo_id, who: WHO, fields: {run: $('#mRun').value.trim(), position: $('#mPos').value.trim(), magnification: $('#mMag').value ? Number($('#mMag').value) : null, precursor: $('#mPre').value, note: $('#mNote').value.trim()}});
+  CUR.meta = r.meta; $('#dlgMeta').close(); const h = $('#dHead'); if (h) h.outerHTML = headHtml(CUR.meta); if ($('#logBody')) $('#logBody').innerHTML = shotInfoHtml(CUR.meta) + logHtml(CUR.meta); toast(Object.keys(r.changed || {}).length ? '고쳤습니다. 기록에 남았습니다.' : '바뀐 내용이 없습니다.'); }
+  catch (e){ $('#mErr').textContent = e.message; } };
+
+/* ============================== delete a photo: moved to deleted/ in the store, can be restored ============================== */
+const backendMsg = e => /unknown action/.test(e.message) ? '저장소 연결(Code.gs)이 0.4보다 이전 판입니다. Code.gs를 바꾸고 새 버전으로 배포한 뒤 다시 하세요.' : e.message;
+const shotLine = r => `${esc(r.run || '런 미입력')} · ${esc(r.position || '위치 미입력')} · ${r.magnification ? fmtN(r.magnification) + '배' : '배율 미입력'}`;
+function openDel(){ const m = CUR.meta;
+  $('#dInfo').innerHTML = `<b>${esc(m.file)}</b><br><span class="muted small">${shotLine(m)} · 검토본 ${m.review_count || 0}판 · 사진 ID ${esc(m.photo_id)}</span>`;
+  $('#dDirty').hidden = !(EDIT && EDIT.dirty); $('#dReason').value = ''; $('#dOk').checked = false; $('#dGo').disabled = true; $('#dErr').textContent = ''; $('#dlgDel').showModal(); }
+$('#dOk').onchange = () => { $('#dGo').disabled = !$('#dOk').checked; };
+$('#dCancel').onclick = () => $('#dlgDel').close();
+$('#dGo').onclick = async () => { const m = CUR && CUR.meta; if (!m) return; $('#dGo').disabled = true; $('#dErr').textContent = '';
+  try { await api('deletePhoto', {photo_id: m.photo_id, confirm_file: m.file, reason: $('#dReason').value.trim(), who: WHO});
+    $('#dlgDel').close(); EDIT = null; CUR = null; await loadList(); toast('지웠습니다. 목록의 "지운 사진"에서 되살릴 수 있습니다.', 5000); }
+  catch (e){ $('#dErr').textContent = backendMsg(e); $('#dGo').disabled = !$('#dOk').checked; } };
+function renderBin(L){
+  L = L.slice().sort((a, b) => String(b.deleted_at).localeCompare(String(a.deleted_at)));
+  $('#bBody').innerHTML = !L.length ? '<p class="muted">지운 사진이 없습니다.</p>' : `<div class="tablewrap" style="max-height:60vh"><table class="small"><thead><tr><th>사진</th><th>지운 사람 · 때</th><th>이유</th><th class="num">검토본</th><th></th></tr></thead><tbody>${L.map(r =>
+    `<tr><td><b>${esc(r.file)}</b><br><span class="muted">${shotLine(r)}</span></td><td>${esc(r.deleted_by || '')} · ${esc(when(r.deleted_at))}</td><td style="white-space:normal">${esc(r.reason || '–')}</td><td class="num">${r.review_count || 0}판</td><td><button class="restore" data-folder="${esc(r.folder)}">되살리기</button></td></tr>`).join('')}</tbody></table></div>`; }
+async function openBin(){ $('#bBody').innerHTML = '<p class="muted small">불러오는 중…</p>'; $('#bErr').textContent = ''; $('#dlgBin').showModal();
+  try { renderBin(((await api('listDeleted')).deleted || {}).photos || []); } catch (e){ $('#bBody').innerHTML = ''; $('#bErr').textContent = backendMsg(e); } }
+$('#bBody').onclick = async e => { const b = e.target.closest('button.restore'); if (!b) return; b.disabled = true; $('#bErr').textContent = '';
+  try { await api('restorePhoto', {folder: b.dataset.folder, who: WHO}); toast('되살렸습니다. 목록에 다시 나옵니다.'); renderBin(((await api('listDeleted')).deleted || {}).photos || []); await loadList(); }
+  catch (err){ $('#bErr').textContent = backendMsg(err); b.disabled = false; } };
+$('#bClose').onclick = () => $('#dlgBin').close(); $('#btnBin').onclick = openBin;
+
+/* ============================== detail: one click handler for everything inside ============================== */
+function currentAutoView(m){ const A = m.auto || []; return (CUR.viewK && A.find(x => x.k === CUR.viewK)) || currentAuto(m); }
+function goCell(key){ EDIT.curCell = key; EDIT.sel = null; const R = cellRect(key, EDIT.J.cells); showRect(R[0], R[1], R[2], R[3], 14); renderCells(); renderSel(); }
+function findNum(){ const q = ($('#selQ') && $('#selQ').value || '').replace(/^#/, '').trim(); if (!q) return; const s = Object.values(viewS()).find(x => String(x.num) === q); if (!s) return toast(`#${q} 결정이 없습니다.`);
+  if (s.excluded && !EDIT.opt.exc){ EDIT.opt.exc = true; document.querySelectorAll('input[data-opt="exc"]').forEach(c => { c.checked = true; }); } EDIT.sel = s.id; centerOn(s); renderSel(); }
+$('#detail').addEventListener('click', async e => {
+  const t = e.target.closest('button, tr.pick, a'); if (!t) return;
+  try {
+    if (t.tagName === 'A' && (t.id === 'histBtn' || t.id === 'openList')) e.preventDefault();
+    if (t.matches('tr.pick') && t.closest('#otbl')){ EDIT.sel = t.dataset.id; const s = viewS()[EDIT.sel]; if (s && s.excluded){ EDIT.opt.exc = true; } centerOn(s); renderSel(); $('#pv').scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
+    const id = t.id, op = t.dataset.op;
+    if (op){ applyOp(op, t.dataset.v); return; }
+    if (t.dataset.cell){ goCell(t.dataset.cell); return; }
+    if (t.classList.contains('imgTab')) return loadImg(t.dataset.img);
+    if (t.classList.contains('pickAuto')){ if (EDIT && EDIT.dirty && !confirm('저장하지 않은 수정이 있습니다. 다른 판독본으로 바꿀까요? (수정은 이 PC에 임시로 남습니다)')) return;
+      t.disabled = true; CUR.meta = (await api('chooseAuto', {photo_id: CUR.meta.photo_id, k: Number(t.dataset.k), who: WHO})).meta; CUR.viewK = null; EDIT = null; renderDetail(); toast('이 판독본을 쓰도록 저장했습니다'); return; }
+    if (t.classList.contains('openV2')){ if (EDIT && EDIT.dirty && !confirm('저장하지 않은 수정이 있습니다. 다른 판을 열까요? (수정은 이 PC에 임시로 남습니다)')) return;
+      const n = Number(t.dataset.n), f = (CUR.reviews || []).find(x => Number(x.slice(0, 4)) === n); if (!f) throw new Error('그 판의 파일을 찾지 못했습니다. 목록으로 나갔다 다시 열어 보세요.');
+      const R = JSON.parse(await fileText(CUR.meta.photo_id, 'reviews/' + f)); CUR.viewK = R.auto_k; EDIT = null; renderDetailAt(n); window.scrollTo({top: 0}); return; }
+    if (t.classList.contains('openRev')) return startReview('saved', Number(t.dataset.n));
+    if (id === 'btnRetry'){ t.disabled = true; CUR.meta = (await api('retry', {photo_id: CUR.meta.photo_id, who: WHO})).meta; renderDetail(); toast('다시 시도하도록 표시했습니다'); return; }
+    if (id === 'btnReread'){ t.disabled = true; const side = (currentAutoView(CUR.meta) || {}).crystal_side_asked || CUR.meta.crystal_side || 'auto'; CUR.meta = (await api('setSide', {photo_id: CUR.meta.photo_id, crystal_side: side, who: WHO})).meta; renderDetail(); toast('다시 판독하도록 표시했습니다. Colab을 실행하면 새 판독본이 붙습니다.', 5000); return; }
+    if (id === 'btnBack') return navBack();
+    if (id === 'btnReview') return chooseStart();
+    if (id === 'btnMeta') return openMeta();
+    if (id === 'btnDel') return openDel();
+    if (!EDIT) return;
+    if (id === 'startReview' || id === 'goEditSel'){ EDIT.ui = 'review'; if (id === 'startReview') EDIT.sel = null; navPush({v: 'review', id: EDIT.pid}); renderMain(); return; }
+    if (id === 'endReview'){ if (navState().v === 'review') return history.back(); leaveReview(); return; }
+    if (id === 'cmpAuto'){ EDIT.cmp = !EDIT.cmp; renderKey(); return; }
+    if (id === 'zFit') return fitView();
+    if (t.dataset.mode) return setMode(t.dataset.mode); if (t.dataset.tag) return setTag(t.dataset.tag); if (t.dataset.flag) return setFlag(t.dataset.flag);
+    if (id === 'closepoly') return closePoly(); if (id === 'delsel') return delSel(); if (id === 'redrawBtn') return startRedraw(); if (id === 'nodirBtn') return nodirToggle();
+    if (id === 'cdirnext'){ EDIT.T.cSel = null; EDIT.T.cdraft = []; renderTools(); draw(); return toast('다른 덩어리 안을 탭하세요'); }
+    if (id === 'zFit2') return fitView(); if (id === 'zIn' || id === 'zOutB'){ const c = $('#pvCv'); return zoomAt(id === 'zIn' ? 1.35 : 1 / 1.35, c.clientWidth / 2, c.clientHeight / 2); }
+    if (id === 'penonly'){ EDIT.T.penOnly = !EDIT.T.penOnly; try { LS.set('ws2sem.penonly', EDIT.T.penOnly ? '1' : ''); } catch (_){} renderTools(); return; }
+    if (id === 'splitBtn') return setSplit(!EDIT.T.split);
+    if (id === 'tUndo') return undoAny(); if (id === 'btnSave') return saveV2(); if (id === 'tCsv') return tableCsv();
+    if (id === 'cPrev' || id === 'cNext'){ const K = cellKeys(), i = EDIT.curCell ? K.indexOf(EDIT.curCell) : -1; return goCell(K[(i + (id === 'cNext' ? 1 : -1) + K.length) % K.length]); }
+    if (id === 'cDone' || id === 'cUndone'){ const key = EDIT.curCell; cellEvent(id === 'cDone' ? 'cell-done' : 'cell-undone', key); const ok = await saveV2();
+      if (ok && id === 'cDone'){ const K = cellKeys(), nxt = K.slice(K.indexOf(key) + 1).concat(K).find(k => !EDIT.cellsDone[k]); if (nxt) goCell(nxt); else toast('모든 칸을 검토 완료했습니다.', 5000); }
+      return; }
+    if (id === 'histBtn') return showHistory();
+    if (id === 'openList'){ $('#dList').open = true; renderListBox(); $('#dList').scrollIntoView({behavior: 'smooth'}); return; }
+  } catch (err){ if (err.code === 'password') return showLogin(err.message); toast(err.message, 6000); t.disabled = false; }
+});
+$('#detail').addEventListener('change', e => { if (!EDIT) return; const id = e.target.id;
+  if (e.target.dataset.opt){ EDIT.opt[e.target.dataset.opt] = e.target.checked; document.querySelectorAll(`input[data-opt="${e.target.dataset.opt}"]`).forEach(c => { c.checked = e.target.checked; }); draw(); }
+  if (id === 'tf') renderTable(); if (id === 'zOut'){ EDIT.zOut = e.target.checked; renderSel(); } });
+$('#detail').addEventListener('input', e => { if (!EDIT) return; if (e.target.id === 'tq') renderTable();
+  if (e.target.id === 'rBr' || e.target.id === 'rCt'){ EDIT.T[e.target.id === 'rBr' ? 'br' : 'ct'] = Number(e.target.value); draw(); } });
+$('#detail').addEventListener('keydown', e => { if (e.target.id === 'selQ' && e.key === 'Enter'){ e.preventDefault(); findNum(); } });
+$('#detail').addEventListener('toggle', e => { if (!EDIT) return; if (e.target.id === 'dAnal' && e.target.open) renderAnal(); if (e.target.id === 'dList' && e.target.open) renderListBox(); }, true);
+function renderDetailAt(n){ CUR.openN = n; renderDetail(); }
+
+/* ============================== wiring ============================== */
+['#q', '#fStatus', '#fPre', '#fTxt'].forEach(s => $(s).addEventListener('input', renderList));
+$('#colPick').addEventListener('change', e => { const k = e.target.dataset.col; if (!k) return; const X = listExtra().filter(x => x !== k); if (e.target.checked) X.push(k); LS.set('ws2sem.cols', JSON.stringify(Object.keys(LIST_EXTRA).filter(x => X.includes(x)))); renderList(); });
+$('#btnRefresh').onclick = loadList; $('#btnList').onclick = navToList; $('#btnLogin').onclick = doLogin;
+$('#preChips').addEventListener('click', e => { const b = e.target.closest('.pchip'); if (!b) return; $('#fPre').value = b.dataset.pre; renderList(); });
+$('#runsOpen').onclick = () => setRunOpen(LISTF.runs, true); $('#runsClose').onclick = () => setRunOpen(LISTF.runs, false);
+$('#inPw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }); $('#inWho').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('#btnLogout').onclick = async () => { if (!(await leaveOk())) return; EDIT = null; navSyncList(); SS.del('ws2sem.pw'); LS.del('ws2sem.pw'); PW = ''; showLogin(''); };
+window.addEventListener('beforeunload', e => { if (EDIT && EDIT.dirty){ e.preventDefault(); e.returnValue = ''; } });
+(async () => { if (API && PW && WHO){ try { const r = await api('ping'); $('#ver').textContent = `${APP_VERSION} · 저장소 ${r.version}`; await loadList(); await navBoot(); return; } catch (e){} } showLogin(''); })();
+
+/* ============================== results download (.xlsx) ==============================
+   Photos picked on the list (or all reviewed ones) → one Excel file: 사진별 · 런별 · 결정별 (optional) · 설명.
+   The per-photo numbers are the ones the list already has (saved with each review and checked again in Colab); the decision table is rebuilt here
+   from the same files the photo page opens (auto/<k>/objects.json + the latest review), with the same engine. */
+function photoKind(r){ const v = r.review; if (r.status === 'reviewed' && v){ if (v.schema === 2) return v.cells_total && v.cells_done >= v.cells_total ? 'done' : 'part'; return v.state === 'confirmed' ? 'done' : 'part'; }
+  return r.status === 'analyzed' ? 'todo' : r.status === 'needs_side' ? 'side' : r.status === 'failed' ? 'fail' : 'wait'; }
+const KIND_KO = {done: '검토 완료', part: '검토 중', todo: '검토 전', side: '결정 쪽 선택 필요', wait: '분석 대기', fail: '분석 실패'};
+const XST = [['done', '검토 완료 (모든 칸)'], ['part', '검토 중'], ['todo', '검토 전 (자동 값)']], xst = r => { const k = photoKind(r); return k === 'side' ? 'todo' : k; };
+const XS = {pre: null, st: null, sel: new Set(), q: '', open: new Set()};
+const xAll = () => Object.values((INDEX && INDEX.photos) || {}).filter(r => r.auto);       // photos with a reading (waiting / failed ones have nothing to export)
+const xRunKey = r => r.run || '(런 미입력)';
+function xShown(){ const q = XS.q.trim().toLowerCase();
+  return xAll().filter(r => XS.pre.has(r.precursor || 'unknown') && XS.st.has(xst(r)) && (!q || [r.run, r.file, r.position, r.rel_path].some(v => String(v || '').toLowerCase().includes(q)))); }
+function openExport(){
+  const A = xAll(); if (!XS.pre){ XS.pre = new Set(['H2S', 'DMS', 'unknown']); }
+  if (!XS.st){ XS.st = new Set(A.some(r => xst(r) === 'done') ? ['done'] : ['done', 'part']); A.forEach(r => XS.sel.add(r.photo_id)); }
+  $('#xQ').value = XS.q; $('#xProg').textContent = ''; $('#xGo').disabled = false; renderExport(); $('#dlgExport').showModal();
+}
+function renderExport(){
+  const A = xAll(), cnt = f => A.filter(f).length, dup = {}; A.forEach(r => { dup[r.file] = (dup[r.file] || 0) + 1; });
+  const fold = r => { const p = String(r.rel_path || '').split('/'); return p.length > 1 ? p[p.length - 2] : r.photo_id.slice(0, 8); };
+  $('#xPre').innerHTML = [['H2S', 'H₂S'], ['DMS', 'DMS'], ['unknown', '미확인']].filter(([k]) => cnt(r => (r.precursor || 'unknown') === k)).map(([k, n]) => `<button class="pchip ${XS.pre.has(k) ? 'on' : ''}" data-xpre="${k}" aria-pressed="${XS.pre.has(k)}">${n} <span>(${cnt(r => (r.precursor || 'unknown') === k)}장)</span></button>`).join('');
+  $('#xSt').innerHTML = XST.map(([k, n]) => `<button class="pchip ${XS.st.has(k) ? 'on' : ''}" data-xst="${k}" aria-pressed="${XS.st.has(k)}">${n} <span>(${cnt(r => xst(r) === k)}장)</span></button>`).join('');
+  const shown = xShown(), G = {}; shown.forEach(r => { (G[xRunKey(r)] = G[xRunKey(r)] || []).push(r); });
+  const runs = Object.keys(G).sort((a, b) => a.localeCompare(b, 'ko', {numeric: true}));
+  $('#xTree').innerHTML = runs.length ? runs.map(k => { const R = G[k].sort((a, b) => String(a.file).localeCompare(String(b.file))), n = R.filter(r => XS.sel.has(r.photo_id)).length, open = XS.open.has(k) || !!XS.q.trim();
+    const pre = [...new Set(R.map(r => PRE_KO[r.precursor] || r.precursor || '미확인'))].join('·');
+    return `<div class="xrun"><div class="xrh"><label><input type="checkbox" class="xr" data-run="${esc(k)}" ${n === R.length ? 'checked' : ''} data-some="${n && n < R.length ? 1 : ''}"><b>${esc(k)}</b><span class="small muted">${esc(pre)} · 사진 ${R.length}장${n !== R.length ? ` 중 ${n}장 고름` : ''}</span></label><button class="lnk xexp" data-run="${esc(k)}">${open ? '사진 접기' : '사진 보기'}</button></div>
+      ${open ? `<div class="xph">${R.map(r => { const v = r.review, s3 = v && v.schema === 2 ? v.S3 : r.auto && r.auto.whole ? r.auto.whole.S3 : null;
+        return `<label><input type="checkbox" class="xp" data-id="${esc(r.photo_id)}" ${XS.sel.has(r.photo_id) ? 'checked' : ''}><span class="xfile">${esc(String(r.file).replace(/\.[^.]+$/, ''))}${dup[r.file] > 1 ? ` <span class="muted tiny" title="${esc(r.rel_path || '')}">${esc(fold(r))}</span>` : ''}</span><span class="tag tiny ${xst(r) === 'done' ? 'ok' : xst(r) === 'part' ? 'blue' : ''}">${KIND_KO[photoKind(r)]}</span><span class="small muted">S3 ${fmt(s3)}</span></label>`; }).join('')}</div>` : ''}</div>`; }).join('')
+    : '<p class="small muted" style="margin:10px">조건에 맞는 사진이 없습니다.</p>';
+  document.querySelectorAll('#xTree .xr').forEach(c => { c.indeterminate = !!c.dataset.some; });
+  const pick = shown.filter(r => XS.sel.has(r.photo_id)), pr = new Set(pick.map(xRunKey));
+  $('#xSum').innerHTML = pick.length ? `받을 것: <b>런 ${pr.size}개 · 사진 ${pick.length}장</b>` : '<span class="muted">받을 사진을 고르세요.</span>'; $('#xGo').disabled = !pick.length;
+}
+$('#dlgExport').addEventListener('click', e => {
+  const b = e.target.closest('[data-xpre],[data-xst]');
+  if (b){ const S = b.dataset.xpre ? XS.pre : XS.st, k = b.dataset.xpre || b.dataset.xst; S.has(k) ? S.delete(k) : S.add(k); renderExport(); return; }
+  const x = e.target.closest('.xexp'); if (x){ XS.open.has(x.dataset.run) ? XS.open.delete(x.dataset.run) : XS.open.add(x.dataset.run); renderExport(); return; }
+  if (e.target.id === 'xAll'){ xShown().forEach(r => XS.sel.add(r.photo_id)); renderExport(); return; }
+  if (e.target.id === 'xNone'){ xShown().forEach(r => XS.sel.delete(r.photo_id)); renderExport(); return; }
+});
+$('#dlgExport').addEventListener('change', e => { const t = e.target;
+  if (t.classList.contains('xp')){ t.checked ? XS.sel.add(t.dataset.id) : XS.sel.delete(t.dataset.id); renderExport(); }
+  else if (t.classList.contains('xr')){ xShown().filter(r => xRunKey(r) === t.dataset.run).forEach(r => t.checked ? XS.sel.add(r.photo_id) : XS.sel.delete(r.photo_id)); renderExport(); } });
+$('#xQ').addEventListener('input', () => { XS.q = $('#xQ').value; renderExport(); });
+async function loadCalc(r){   // the photo's latest whole-photo review (or the automatic start), recomputed with the page's engine
+  const v = r.review, useRev = !!(v && v.schema === 2), k = useRev ? v.auto_k : r.auto && r.auto.k; if (k == null) return null;
+  const paths = [`auto/${k}/objects.json`].concat(useRev ? ['reviews/' + v.file] : []);
+  const res = await api('files', {photo_id: r.photo_id, paths}), F = {}; (res.files || []).forEach(f => { F[f.path] = f; });
+  if (!F[paths[0]] || F[paths[0]].text == null) throw new Error('판독 파일을 불러오지 못함');
+  const J = JSON.parse(F[paths[0]].text), A = {}; J.objects.forEach(o => { A[String(o.id)] = o; });
+  const S0 = {}; J.objects.forEach(o => { S0[String(o.id)] = initialState(o); }); const S = clone(S0); let rec = null;
+  if (useRev){ if (!F[paths[1]] || F[paths[1]].text == null) throw new Error('검토 기록을 불러오지 못함'); rec = JSON.parse(F[paths[1]].text); Object.entries(rec.objs || {}).forEach(([i, o]) => { S[i] = o; }); }
+  const cd = rec ? rec.cells_done || {} : {}, R = allResults(J, A, S0, S, cd), M = R.current.main, done = new Set(Object.keys(cd)), nm = J.nm_per_px, rows = [];
+  const base = [r.run || '', r.position || '', r.magnification || null, PRE_KO[r.precursor] || r.precursor || '', r.file, r.photo_id, useRev ? `검토 ${v.n}판` : `자동 ${k}`];
+  Object.values(S).sort((a, b) => a.num - b.num).forEach(s => { const t = thetaOf(s, A), s0 = S0[s.id], t0 = s0 ? thetaOf(s0, A) : null, c = classify(t, M), [x, y] = centreOf(s, A), ar = areaOf(s, A), o = A[s.id];
+    rows.push(base.concat([s.num, '결정', ORIGIN_KO[s.origin] || s.origin, TAG_KO[s.tag] || s.tag, s.excluded ? (EXCL_KO[s.excluded.reason] || s.excluded.reason) : '', o ? (HOLD_KO[o.status] || o.status).replace(/ \(.*\)$/, '') : '',
+      t0 != null ? r1(t0) : null, t != null && !s.excluded ? r1(t) : null, s.excluded ? '' : CLASS_KO[c.cls], s.excluded ? null : c.diff, nm ? Math.round(Math.sqrt(4 * ar / Math.sqrt(3)) * nm) : null, Math.round(ar),
+      cellNo(cellOf(x, y, J.cells), J.cells), CONF_KO[effConfirm(s, A, J.cells, done)], r1(x), r1(y)]));
+    if (!s.excluded) (s.marks || []).forEach((m, i) => { const tm = markDir(m), cm = classify(tm, M);
+      rows.push(base.concat([s.num, `덩어리 안 방향 ${i + 1}`, '사람', TAG_KO[s.tag] || s.tag, '', '', null, tm != null ? r1(tm) : null, CLASS_KO[cm.cls], cm.diff, null, null, cellNo(cellOf(m.v[0], m.v[1], J.cells), J.cells), '사람 수정', r1(m.v[0]), r1(m.v[1])])); }); });
+  return {R, rows, useRev, k};
+}
+const cellNo = (key, C) => Number(key.slice(1, key.indexOf('c'))) * C.nx + Number(key.slice(key.indexOf('c') + 1)) + 1;   // same numbering as the page (1번 칸 …)
+const nz = v => v == null || Number.isNaN(v) ? null : v;
+function photoRowX(r, calc){
+  const v = r.review, a = r.auto, w = a && a.whole || {}, v2 = !!(v && v.schema === 2), C = calc && calc.R ? calc.R.current : null, Dn = calc && calc.R ? calc.R.done : null;
+  const M = C ? C.main : v2 ? v.main || {} : {}, Z = C ? C.size : v2 ? v.size || {} : {};
+  return [r.run || '', r.position || '', nz(r.magnification), PRE_KO[r.precursor] || r.precursor || '', r.file, r.rel_path || '', r.photo_id, nz(r.nm_per_px), KIND_KO[photoKind(r)],
+    v ? (v2 ? `검토 ${v.n}판` : `상자 검토 ${v.n}판`) : a ? `자동 ${a.k} (검토 전)` : '', v ? v.who || '' : '', v ? when(v.at) : '', v2 ? nz(v.cells_done) : null, v2 ? nz(v.cells_total) : null,
+    v ? nz(v.n_dir) : nz(w.read), v ? nz(v.S3) : nz(w.S3), v ? nz(v.S6) : nz(w.S6), M.state ? (MAIN_KO[M.state] || M.state) : '', nz(M.main), nz(M.second), nz(M.n_main), nz(M.n_second), nz(M.n_other),
+    Z.n ? nz(Z.side_median != null ? Math.round(Z.side_median) : null) : null, Z.n ? nz(Z.side_mean != null ? Math.round(Z.side_mean) : null) : null, Z.n ? nz(Z.side_sd != null ? Math.round(Z.side_sd) : null) : null, nz(Z.n) || null, Z.unit || '',
+    v2 ? nz(v.done_n) : null, v2 ? nz(v.done_S3) : null, Dn && Dn.n ? nz(Dn.S6) : null, v2 ? nz(v.edited) : null,
+    v && v.python_checked ? (v.python_same ? '같음' : '다름') : v ? '아직' : '', a ? nz(w.read) : null, a ? nz(w.S3) : null, a ? nz(w.S6) : null,
+    a ? ({dark: '어두운 쪽', bright: '밝은 쪽'}[a.background_side] || '') + (a.background_applied ? '' : ' (적용 안 함)') : '', a ? a.program || '' : '', a ? a.model || '' : '', calc && calc.error ? '결정별 표 불러오기 실패: ' + calc.error : ''];
+}
+const XH_PHOTO = ['런', '위치', '배율', '전구체', '파일', '폴더 경로', '사진 ID', 'nm/px', '상태', '쓴 값', '검토자', '검토 시각', '검토 완료 칸', '전체 칸', '방향 수', 'S3', 'S6', '주방향 판정', '주방향°', '둘째 방향°', '주방향 결정 수', '둘째 방향 결정 수', '기타 결정 수',
+  '한 변 중앙값', '한 변 평균', '한 변 표준편차', '크기 잰 결정 수', '크기 단위', '검토 완료 영역 방향 수', '검토 완료 영역 S3', '검토 완료 영역 S6', '사람이 고친 결정 수', '파이썬 검산', '자동 방향 수', '자동 S3', '자동 S6', '결정 쪽', '판독 프로그램', '판독 모델', '비고'];
+const XH_CRYS = ['런', '위치', '배율', '전구체', '파일', '사진 ID', '쓴 값', '결정 번호', '종류', '출처', '유형', '제외 이유', '자동 판독', '자동 방향°', '현재 방향°', '주방향과', '주방향과 차이°', '한 변 nm', '면적 px', '칸', '검토 상태', 'x px', 'y px'];
+function runRowsX(P){ const G = {}; P.forEach(x => { const k = x[0] || '(런 미입력)'; (G[k] = G[k] || []).push(x); });
+  const med = a => { const b = a.slice().sort((p, q) => p - q), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : r3((b[n / 2 - 1] + b[n / 2]) / 2)) : null; };
+  return Object.entries(G).map(([k, L]) => { const s3 = L.map(x => x[15]).filter(x => x != null), s6 = L.map(x => x[16]).filter(x => x != null);
+    return [k, [...new Set(L.map(x => x[3]))].join('·'), L.length, L.filter(x => x[8] === '검토 완료').length, L.filter(x => x[8] === '검토 중').length, L.reduce((a, x) => a + (x[14] || 0), 0),
+      s3.length ? Math.min(...s3) : null, med(s3), s3.length ? Math.max(...s3) : null, med(s6)]; }); }
+async function runExport(){
+  const ids0 = xShown().filter(r => XS.sel.has(r.photo_id)).map(r => r.photo_id); if (!ids0.length) return;
+  const PRE = [['H2S', 'H₂S'], ['DMS', 'DMS'], ['unknown', '미확인']].filter(([k]) => XS.pre.has(k)).map(x => x[1]).join('·'), STT = XST.filter(([k]) => XS.st.has(k)).map(x => x[1]).join('·');
+  const set = [null, `전구체 ${PRE || '없음'} · 상태 ${STT || '없음'}${XS.q.trim() ? ` · 찾기 "${XS.q.trim()}"` : ''} · 런 ${new Set(ids0.map(id => xRunKey(INDEX.photos[id]))).size}개`];
+  const ids = ids0.slice().sort((a, b) => { const A = INDEX.photos[a], B = INDEX.photos[b]; return String(A.run).localeCompare(String(B.run), 'ko', {numeric: true}) || String(A.file).localeCompare(String(B.file)); });
+  const withC = $('#xCrys').checked, P = [], CR = []; $('#xGo').disabled = true;
+  try {
+    for (let i = 0; i < ids.length; i++){ const r = INDEX.photos[ids[i]]; let calc = null;
+      if (withC && r.auto){ $('#xProg').textContent = `${i + 1} / ${ids.length} · ${r.file} 불러오는 중…`; try { calc = await loadCalc(r); } catch (e){ calc = {error: String(e.message || e).slice(0, 80)}; } }
+      P.push(photoRowX(r, calc)); if (calc && calc.rows) CR.push(...calc.rows); }
+    const now = new Date(), stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+    const note = [['항목', '내용'], ['만든 때', when(now.toISOString())], ['만든 사람', WHO], ['프로그램', APP_VERSION], ['범위', `${set[1]} · ${ids.length}장`],
+      ['사진별 요약', '사진 한 장 = 한 줄. "쓴 값"이 검토 n판이면 그 검토본(사람 수정 반영, 사진 전체)의 값, "자동"이면 사람 검토 전 자동 판독 값입니다.'],
+      ['방향 수 · S3 · S6', 'S3·S6는 0~1. 방향 수가 적을 때 우연히 생기는 몫을 뺀 값(웹·Colab과 같은 계산). S3는 120° 주기(한 방향 정렬), S6는 60° 주기(서로 뒤집힌 두 방향도 정렬로 셈).'],
+      ['검토 완료 영역', '"이 칸 검토 완료"를 누른 칸 안의 결정만으로 계산한 값. 검토 완료 칸이 없으면 비어 있습니다.'],
+      ['주방향', `방향 수 ${RULE.n_min}개 이상, 두 방향군(주방향, +60°) ±${RULE.tol_deg}° 안의 비율을 이항 검정(p ≤ ${RULE.p_max})으로 봅니다. 작은 쪽/큰 쪽 ≥ ${RULE.similar_ratio}이면 "두 방향이 비슷하게 나타남".`],
+      ['주방향과 (결정별 표)', `주방향 ±${RULE.tol_deg}° = 주방향과 일치, 주방향 + 60° ±${RULE.tol_deg}° = 주방향에서 약 60°, 나머지 = 기타 방향 (웹의 결정 카드와 같은 기준).`],
+      ['파이썬 검산', 'Colab 단계에서 같은 검토본을 파이썬으로 다시 계산해 웹 값과 비교한 결과 (같음 / 다름 / 아직).'],
+      ['런별 요약', 'S3는 사진별 값의 최소·중앙값·최대입니다. 런 전체 결정을 합쳐 다시 계산한 값이 아닙니다.'],
+      ['결정별 표', withC ? '사진마다 같은 판독 파일과 검토 기록을 불러와 웹과 같은 방식으로 다시 만든 표. 제외한 결정도 "제외 이유"와 함께 들어 있습니다.' : '이번에는 넣지 않았습니다.']];
+    const sheets = [{name: '사진별', rows: [XH_PHOTO].concat(P), widths: [8, 10, 8, 8, 30, 24, 20, 7, 12, 14, 10, 17, 8, 7, 8, 7, 7, 18, 8, 8, 8, 8, 8, 9, 9, 9, 8, 6, 9, 9, 9, 9, 8, 8, 7, 7, 9, 14, 12, 24]},
+      {name: '런별', rows: [['런', '전구체', '사진 수', '검토 완료', '검토 중', '방향 수 합', 'S3 최소', 'S3 중앙값', 'S3 최대', 'S6 중앙값']].concat(runRowsX(P)), widths: [12, 12, 8, 9, 8, 10, 9, 9, 9, 9]}];
+    if (withC) sheets.push({name: '결정별', rows: [XH_CRYS].concat(CR), widths: [8, 10, 8, 8, 28, 20, 10, 8, 14, 7, 12, 10, 14, 9, 9, 14, 9, 9, 8, 6, 10, 8, 8]});
+    sheets.push({name: '설명', rows: note, widths: [20, 120]});
+    saveBlob(xlsxBlob(sheets), `ws2_sem_결과_${stamp}.xlsx`);
+    $('#xProg').textContent = `내려받기 시작: 사진 ${P.length}장${withC ? ` · 결정 ${CR.length}줄` : ''}${P.some(x => x[x.length - 1]) ? ' · 일부 사진은 결정별 표를 불러오지 못함 (사진별 "비고" 참고)' : ''}`;
+  } catch (e){ $('#xProg').textContent = '만들지 못했습니다: ' + (e.message || e); }
+  $('#xGo').disabled = false;
+}
+function saveBlob(b, name){ const u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(u); l.remove(); }, 2000); }
+/* --- minimal .xlsx writer: no library (the page has no build step); stored (uncompressed) zip, inline strings, bold header, frozen first row */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u){ let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0; const d = new Date();
+  const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  files.forEach(f => { const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length, h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dt, 2], [12, dd, 2], [14, crc, 4], [18, sz, 4], [22, sz, 4], [26, nm.length, 2], [28, 0, 2]].forEach(([o, v, n]) => n === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dt, 2], [14, dd, 2], [16, crc, 4], [20, sz, 4], [24, sz, 4], [28, nm.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, n]) => n === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+    parts.push(new Uint8Array(h.buffer), nm, f.data); cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + sz; });
+  const cl = cen.reduce((a, u) => a + u.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xesc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+const colName = i => { let s = ''; i++; while (i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function sheetXml(rows, widths){
+  const body = rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => { if (v == null || v === '') return ''; const ref = colName(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+    return typeof v === 'number' && isFinite(v) ? `<c r="${ref}"${st}><v>${v}</v></c>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`; }).join('')}</row>`).join('');
+  const cols = widths && widths.length ? `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${body}</sheetData></worksheet>`;
+}
+function xlsxBlob(sheets){
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org', enc = new TextEncoder();
+  const files = [['[Content_Types].xml', X + `<Types xmlns="${NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', X + `<Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', X + `<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xesc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', X + `<Relationships xmlns="${NS}/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', X + `<styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]]
+    .concat(sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.rows, s.widths)]));
+  return zipStore(files.map(([name, t]) => ({name, data: enc.encode(t)})));
+}
+$('#btnExport').onclick = openExport; $('#xGo').onclick = runExport; $('#xClose').onclick = () => $('#dlgExport').close();
+
+/* ============================== back navigation ==============================
+   list → photo (results) → review are browser history entries, so the browser's / tablet's Back works and a photo has its own address (#p=<id>).
+   state = {v: 'list' | 'photo' | 'review', id, d}; d = how many of our entries lie above the list entry. */
+function navState(){ const s = history.state; return s && s.ws2 ? s : {ws2: 1, v: 'list', d: 0}; }
+function navUrl(st){ return location.pathname + location.search + (st.v === 'list' ? '' : '#p=' + encodeURIComponent(st.id)); }
+function navPush(st){ const d = (navState().d || 0) + 1; st = Object.assign({ws2: 1, d}, st); try { history.pushState(st, '', navUrl(st)); } catch (e){} NAV.cur = st; }
+const NAV = {cur: {ws2: 1, v: 'list', d: 0}, booted: false};
+function navToList(){ loadList(); }
+function navBack(){ if (navState().v === 'review' && EDIT && EDIT.ui === 'review') history.back(); else if (EDIT && EDIT.ui === 'review') leaveReview(); else loadList(); }
+function navSyncList(){ const st = navState(); if (NAV.booted && st.v !== 'list' && (st.d || 0) > 0) history.go(-st.d); }   // the list is on screen: drop our photo / review entries
+function leaveReview(){ if (!EDIT) return; EDIT.ui = 'view'; renderMain(); if (EDIT.dirty) toast('저장하지 않은 수정이 있습니다. 화면에는 반영되어 있고, "검토 이어서 하기"에서 저장할 수 있어요.', 6000); }
+window.addEventListener('popstate', async () => {
+  if (!$('#login').hidden) return; const st = navState(), was = NAV.cur; document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  if (st.v === 'list'){
+    if (!$('#list').hidden){ NAV.cur = st; return; }
+    if (!(await leaveOk())){ // stay: put the entries back
+      const base = st.d || 0; try { history.pushState({ws2: 1, v: 'photo', id: was.id, d: base + 1}, '', navUrl(was)); if (was.v === 'review') history.pushState({ws2: 1, v: 'review', id: was.id, d: base + 2}, '', navUrl(was)); } catch (e){} return; }
+    EDIT = null; NAV.cur = st; await loadList(); return; }
+  NAV.cur = st; const same = CUR && CUR.meta && CUR.meta.photo_id === st.id && !$('#detail').hidden;
+  if (same && EDIT){ if (st.v === 'photo' && EDIT.ui === 'review') leaveReview(); else if (st.v === 'review' && EDIT.ui !== 'review'){ EDIT.ui = 'review'; renderMain(); } return; }
+  if (!same) await openDetail(st.id, true, st.v === 'review' ? 'review' : null);
+});
+async function navBoot(){   // once, after the first list: a reload or a photo address opens that photo again
+  if (NAV.booted) return; NAV.booted = true; const st = navState(), m = /[#&]p=([^&]+)/.exec(location.hash || ''); const id = st.v !== 'list' ? st.id : m ? decodeURIComponent(m[1]) : null;
+  if (!id || !INDEX || !(INDEX.photos || {})[id]){ try { history.replaceState({ws2: 1, v: 'list', d: 0}, '', navUrl({v: 'list'})); } catch (e){} NAV.cur = navState(); return; }
+  if (st.v === 'list'){ try { history.replaceState({ws2: 1, v: 'list', d: 0}, '', navUrl({v: 'list'})); } catch (e){} NAV.cur = navState(); await openDetail(id); }
+  else { const keep = {ws2: 1, v: 'photo', id, d: st.d || 0}; try { history.replaceState(keep, '', navUrl(keep)); } catch (e){} NAV.cur = keep; await openDetail(id, true); }
+}
+</script>
+</body>
+</html>
